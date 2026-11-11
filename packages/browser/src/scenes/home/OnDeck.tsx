@@ -155,6 +155,7 @@ type OnDeckBookCardProps = {
 }
 
 const OnDeckBookCard = memo(function OnDeckBookCard({ fragment, cardWidth }: OnDeckBookCardProps) {
+	const { t } = useTranslate()
 	const data = useFragment(OnDeckBookFragment, fragment)
 	const paths = usePaths()
 	const {
@@ -225,8 +226,11 @@ const OnDeckBookCard = memo(function OnDeckBookCard({ fragment, cardWidth }: OnD
 						}}
 					>
 						{showOfY
-							? `Book ${seriesPosition} of ${totalIssues}`
-							: `Book ${seriesPosition} in series`}
+							? t('components.seriesPosition.ofTotal', {
+									position: seriesPosition,
+									total: totalIssues,
+								})
+							: t('components.seriesPosition.inSeries', { position: seriesPosition })}
 					</Text>
 				)}
 			</div>

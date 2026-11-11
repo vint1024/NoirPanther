@@ -155,7 +155,7 @@ export default function APIKeyTable() {
 						>
 							{valid
 								? intlDate(parsed, { month: 'long', day: 'numeric', year: 'numeric' })
-								: 'Never'}
+								: translate('shared.common.never')}
 						</Text>
 					)
 				},

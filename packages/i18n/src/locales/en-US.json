@@ -3221,6 +3221,23 @@
       "uploadRejected": "Some files were rejected. Please check the file type and size",
       "rulesCount_one": "{{count}} rule",
       "rulesCount_other": "{{count}} rules",
+      "jobStatus": {
+        "RUNNING": "Running",
+        "PAUSED": "Paused",
+        "COMPLETED": "Completed",
+        "CANCELLED": "Cancelled",
+        "FAILED": "Failed",
+        "QUEUED": "Queued"
+      },
+      "seriesPosition": {
+        "ofTotal": "Book {{position}} of {{total}}",
+        "inSeries": "Book {{position}} in series"
+      },
+      "bookCredits": {
+        "by": "by",
+        "story": "Story",
+        "art": "Art"
+      },
       "comboBox": {
         "placeholder": "Select...",
         "filterPlaceholder": "Filter...",

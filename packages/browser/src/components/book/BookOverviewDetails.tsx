@@ -53,7 +53,7 @@ type Props = {
 }
 
 export function BookOverviewDetails({ fragment: fragmentRef }: Props) {
-	const { translate } = useTranslate()
+	const { t, translate } = useTranslate()
 
 	const media = useFragment(fragment, fragmentRef)
 	const paths = usePaths()
@@ -101,13 +101,19 @@ export function BookOverviewDetails({ fragment: fragmentRef }: Props) {
 
 				<div className="gap-x-2 gap-y-1 text-sm flex flex-wrap items-center text-muted-foreground">
 					{presentation.credits === 'byline' && writers.length > 0 && (
-						<span>by {joined(writers, 'writers')}</span>
+						<span>
+							{t('components.bookCredits.by')} {joined(writers, 'writers')}
+						</span>
 					)}
 					{presentation.credits === 'credits' && writers.length > 0 && (
-						<span>Story {joined(writers, 'writers')}</span>
+						<span>
+							{t('components.bookCredits.story')} {joined(writers, 'writers')}
+						</span>
 					)}
 					{presentation.credits === 'credits' && artists.length > 0 && (
-						<span>Art {joined(artists, 'pencillers')}</span>
+						<span>
+							{t('components.bookCredits.art')} {joined(artists, 'pencillers')}
+						</span>
 					)}
 
 					<Link to={paths.seriesOverview(media.series.id)} underline={false}>

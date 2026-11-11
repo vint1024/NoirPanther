@@ -3227,6 +3227,23 @@
       "rulesCount_few": "{{count}} правила",
       "rulesCount_many": "{{count}} правил",
       "rulesCount_other": "{{count}} правила",
+      "jobStatus": {
+        "RUNNING": "Выполняется",
+        "PAUSED": "Приостановлена",
+        "COMPLETED": "Завершена",
+        "CANCELLED": "Отменена",
+        "FAILED": "Ошибка",
+        "QUEUED": "В очереди"
+      },
+      "seriesPosition": {
+        "ofTotal": "Книга {{position}} из {{total}}",
+        "inSeries": "Книга {{position}} в серии"
+      },
+      "bookCredits": {
+        "by": "автор:",
+        "story": "сценарий:",
+        "art": "рисунок:"
+      },
       "comboBox": {
         "placeholder": "Выберите…",
         "filterPlaceholder": "Фильтр…",

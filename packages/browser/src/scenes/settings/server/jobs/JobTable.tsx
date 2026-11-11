@@ -208,7 +208,7 @@ export default function JobTable() {
 
 						return (
 							<Badge variant={getBadgeVariant(job.status)} size="xs">
-								{job.status.charAt(0).toUpperCase() + job.status.slice(1).toLowerCase()}
+								{t(`components.jobStatus.${job.status}`)}
 							</Badge>
 						)
 					},
