@@ -1,7 +1,6 @@
 import { useGraphQLMutation, useSDK } from '@stump/client'
 import { DropdownMenu, IconButton } from '@stump/components'
 import { graphql, UserPermission } from '@stump/graphql'
-import { useLocaleContext } from '@stump/i18n'
 import { useQueryClient } from '@tanstack/react-query'
 import { Database, Lock, MoreVertical, Pencil, Search, Trash, Unlock } from 'lucide-react'
 import { useCallback, useMemo } from 'react'
@@ -9,6 +8,7 @@ import { useNavigate } from 'react-router'
 import { toast } from 'sonner'
 
 import { useAppContext } from '@/context'
+import { useTranslate } from '@/hooks/useTranslate'
 import { usePaths } from '@/paths'
 
 import { User } from './UserTable'
@@ -35,7 +35,7 @@ type Props = {
 }
 
 export default function UserActionMenu({ user, onSelectForInspect, onSelectForDeletion }: Props) {
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 	const paths = usePaths()
 	const { sdk } = useSDK()
 	const { isServerOwner, user: byUser, checkPermission } = useAppContext()
@@ -83,14 +83,14 @@ export default function UserActionMenu({ user, onSelectForInspect, onSelectForDe
 				items: [
 					{
 						label: t('scenes.settings.server.users.user-table.UserActionMenu.inspect'),
-						leftIcon: <Search className="mr-2 h-4 w-4" />,
+						leftIcon: <Search />,
 						onClick: () => onSelectForInspect(user),
 					},
 					{
 						disabled: user.loginSessionsCount === 0,
 						label: t('scenes.settings.server.users.user-table.UserActionMenu.clearSessions'),
 						isDestructive: true,
-						leftIcon: <Database className="mr-2 h-4 w-4" />,
+						leftIcon: <Database />,
 						onClick: handleClearUserSessions,
 					},
 				],
@@ -102,21 +102,19 @@ export default function UserActionMenu({ user, onSelectForInspect, onSelectForDe
 								{
 									label: t('scenes.settings.server.users.user-table.UserActionMenu.edit'),
 									disabled: isSelf,
-									leftIcon: <Pencil className="mr-2 h-4 w-4" />,
+									leftIcon: <Pencil />,
 									onClick: () => navigate(paths.updateUser(user.id)),
 								} as const,
 								{
 									disabled: isSelf,
 									label: t('scenes.settings.server.users.user-table.UserActionMenu.delete'),
 									isDestructive: true,
-									leftIcon: <Trash className="mr-2 h-4 w-4" />,
+									leftIcon: <Trash />,
 									onClick: () => onSelectForDeletion(user),
 								} as const,
 								{
 									disabled: isSelf || user.isServerOwner,
-									label: user.isLocked
-										? t('scenes.settings.server.users.user-table.UserActionMenu.unlockAccount')
-										: t('scenes.settings.server.users.user-table.UserActionMenu.lockAccount'),
+									label: `${user.isLocked ? 'Unlock' : 'Lock'} account`,
 									leftIcon: user.isLocked ? (
 										<Unlock className="mr-2 h-4 w-4" />
 									) : (
@@ -131,7 +129,6 @@ export default function UserActionMenu({ user, onSelectForInspect, onSelectForDe
 		],
 
 		[
-			t,
 			user,
 			isSelf,
 			navigate,
@@ -141,6 +138,7 @@ export default function UserActionMenu({ user, onSelectForInspect, onSelectForDe
 			onSelectForDeletion,
 			canManageUsers,
 			paths,
+			t,
 		],
 	)
 

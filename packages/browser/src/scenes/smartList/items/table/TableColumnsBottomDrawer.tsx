@@ -8,17 +8,18 @@ import {
 	Text,
 	ToolTip,
 } from '@stump/components'
-import { useLocaleContext } from '@stump/i18n'
 import { TableProperties } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { toast } from 'sonner'
+
+import { useTranslate } from '@/hooks/useTranslate'
 
 import { useSafeWorkingView, useSmartListContext } from '../../context'
 import { getColumnOptionMap as getGroupColumnOptionMap } from './groupColumns'
 import { columnOptionMap as mediaColumnOptionMap } from './mediaColumns'
 
 export default function TableColumnsBottomDrawer() {
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 	const [isOpen, setIsOpen] = useState(false)
 	const {
 		list: { defaultGrouping },

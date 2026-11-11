@@ -1,14 +1,14 @@
 import { Button, DropdownMenu } from '@stump/components'
-import { useLocaleContext } from '@stump/i18n'
 import { MoreVertical, Trash } from 'lucide-react'
+
+import { useTranslate } from '@/hooks/useTranslate'
 
 type Props = {
 	onSelectForRemoval: () => void
 }
 
 export default function MemberActionMenu({ onSelectForRemoval }: Props) {
-	const { t } = useLocaleContext()
-
+	const { t } = useTranslate()
 	return (
 		<div className="pr-2 flex flex-1 justify-end">
 			<DropdownMenu
@@ -17,7 +17,7 @@ export default function MemberActionMenu({ onSelectForRemoval }: Props) {
 						items: [
 							{
 								label: t('scenes.bookClub.tabs.settings.members.MemberActionMenu.remove'),
-								leftIcon: <Trash className="mr-2 h-4 w-4" />,
+								leftIcon: <Trash />,
 								onClick: onSelectForRemoval,
 							},
 						],

@@ -42,6 +42,10 @@ mod m20260911_000000_pg_book_club_role_text;
 mod m20260919_000000_media_metadata_reading_direction;
 mod m20260920_000000_pg_device_key_created_at_tz;
 mod m20260927_000000_media_extension_lowercase;
+mod m20260928_173434_bookmark_and_annotation_fks_to_session;
+mod m20261006_152724_journal_entries;
+mod m20261006_225247_reading_devices;
+mod m20261025_235745_drop_navigation_user_prefs;
 
 pub struct Migrator;
 
@@ -90,6 +94,10 @@ impl MigratorTrait for Migrator {
 			Box::new(m20260919_000000_media_metadata_reading_direction::Migration),
 			Box::new(m20260920_000000_pg_device_key_created_at_tz::Migration),
 			Box::new(m20260927_000000_media_extension_lowercase::Migration),
+			Box::new(m20260928_173434_bookmark_and_annotation_fks_to_session::Migration),
+			Box::new(m20261006_152724_journal_entries::Migration),
+			Box::new(m20261006_225247_reading_devices::Migration),
+			Box::new(m20261025_235745_drop_navigation_user_prefs::Migration),
 		]
 	}
 }

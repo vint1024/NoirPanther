@@ -1,9 +1,10 @@
 import { Button, cn, Heading, Text, ToolTip } from '@stump/components'
-import { useLocaleContext } from '@stump/i18n'
 import { ChevronLeft, ChevronRight, CircleSlash2 } from 'lucide-react'
 import { forwardRef, useMemo } from 'react'
 import { ScrollerProps, Virtuoso } from 'react-virtuoso'
 import { useMediaMatch } from 'rooks'
+
+import { useTranslate } from '@/hooks/useTranslate'
 
 import { useHorizontalScroll, usePreferences } from '../hooks'
 
@@ -24,7 +25,7 @@ export default function HorizontalCardList({
 	height: heightProp,
 	footerHeight = 96,
 }: Props) {
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 	const {
 		preferences: { thumbnailRatio },
 	} = usePreferences()

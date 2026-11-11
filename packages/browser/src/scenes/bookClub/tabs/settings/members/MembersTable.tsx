@@ -1,7 +1,6 @@
 import { useGraphQLMutation, useInfiniteCursorGraphQL } from '@stump/client'
 import { Avatar, Card, Text } from '@stump/components'
 import { BookClubMembersTableQuery, graphql } from '@stump/graphql'
-import { useLocaleContext } from '@stump/i18n'
 import { BookClubMemberRoleSpec } from '@stump/sdk'
 import { ColumnDef, createColumnHelper } from '@tanstack/react-table'
 import upperFirst from 'lodash/upperFirst'
@@ -11,6 +10,7 @@ import { toast } from 'sonner'
 import { useBookClubContext } from '@/components/bookClub'
 import { Table } from '@/components/table'
 import { useAppContext } from '@/context'
+import { useTranslate } from '@/hooks/useTranslate'
 
 import MemberActionMenu from './MemberActionMenu'
 import RemoveMemberConfirmation from './RemoveMemberConfirmation'
@@ -43,7 +43,7 @@ const removeMutation = graphql(`
 `)
 
 export default function MembersTable() {
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 	const { user } = useAppContext()
 	// Rendered both under club settings and on the public Members tab: only
 	// managers get the remove-member action.

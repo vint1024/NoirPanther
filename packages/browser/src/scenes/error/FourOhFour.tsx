@@ -1,8 +1,9 @@
 import { ButtonOrLink, Text } from '@stump/components'
-import { useLocaleContext } from '@stump/i18n'
+
+import { useTranslate } from '@/hooks/useTranslate'
 
 export default function FourOhFour() {
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 
 	return (
 		<div

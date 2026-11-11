@@ -1,5 +1,4 @@
 import { Card, cn } from '@stump/components'
-import { useLocaleContext } from '@stump/i18n'
 import {
 	ColumnDef,
 	flexRender,
@@ -9,6 +8,8 @@ import {
 } from '@tanstack/react-table'
 import { useCallback, useLayoutEffect, useRef } from 'react'
 import { useWindowSize } from 'rooks'
+
+import { useTranslate } from '@/hooks/useTranslate'
 
 import { getCommonPinningStyles } from '../../table/Table'
 import { calculateOptimalColumnWidth, calculateTableSizing } from './utils'
@@ -27,7 +28,7 @@ export default function MetadataEditorTable<Item extends RowData>({
 	items,
 	showMissing,
 }: Props<Item>) {
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 	const table = useReactTable({
 		columns,
 		data: items,

@@ -1,13 +1,13 @@
 import { Label, Slider } from '@stump/components'
-import { useLocaleContext } from '@stump/i18n'
 import { useCallback, useMemo } from 'react'
 
+import { useTranslate } from '@/hooks/useTranslate'
 import { useBookPreferences } from '@/scenes/book/reader/useBookPreferences'
 
 import { useImageBaseReaderContext } from '../context'
 
 export default function BrightnessControl() {
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 	const { book } = useImageBaseReaderContext()
 	const {
 		bookPreferences: { brightness },

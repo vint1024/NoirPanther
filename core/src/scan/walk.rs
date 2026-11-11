@@ -14,7 +14,7 @@ use models::entity::{
 use sea_orm::{
 	prelude::*,
 	sea_query::{LikeExpr, SimpleExpr},
-	DatabaseConnection, QuerySelect,
+	DatabaseConnection, ExprTrait, QuerySelect,
 };
 use walkdir::{DirEntry, WalkDir};
 
@@ -81,7 +81,7 @@ pub(crate) fn path_under_prefix(qualified_column: &str, folder: &str) -> SimpleE
 		.replace('\\', "\\\\")
 		.replace('%', "\\%")
 		.replace('_', "\\_");
-	Expr::expr(Expr::cust(qualified_column))
+	Expr::expr(Expr::cust(qualified_column.to_string()))
 		.like(LikeExpr::new(format!("{escaped}%")).escape('\\'))
 }
 
@@ -892,7 +892,7 @@ mod path_under_prefix_tests {
 		let values = values
 			.iter()
 			.map(|v| match v {
-				sea_orm::Value::String(Some(s)) => s.as_ref().clone(),
+				sea_orm::Value::String(Some(s)) => s.clone(),
 				other => panic!("unexpected bind value {other:?}"),
 			})
 			.collect();

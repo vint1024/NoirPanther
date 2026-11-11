@@ -3,7 +3,7 @@ use std::{collections::HashMap, str::FromStr, sync::Arc};
 use async_trait::async_trait;
 use chrono::{DateTime, Duration, FixedOffset, Utc};
 use models::entity::session;
-use sea_orm::{prelude::*, sea_query::Expr, DatabaseConnection, Set};
+use sea_orm::{prelude::*, sea_query::Expr, DatabaseConnection, ExprTrait, Set};
 use stump_core::config::StumpConfig;
 use time::OffsetDateTime;
 use tokio::time::MissedTickBehavior;
@@ -133,7 +133,7 @@ impl SessionStore for StumpSessionStore {
 			.and_then(|v| v.as_bool())
 			.unwrap_or(false);
 		let ttl = if remember {
-			SESSION_REMEMBER_TTL_SECS.max(self.config.session_ttl)
+			std::cmp::max(SESSION_REMEMBER_TTL_SECS, self.config.session_ttl)
 		} else {
 			self.config.session_ttl
 		};

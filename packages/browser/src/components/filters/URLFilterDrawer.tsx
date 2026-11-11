@@ -1,8 +1,9 @@
 import { Button, IconButton, Sheet, ToolTip } from '@stump/components'
-import { useLocaleContext } from '@stump/i18n'
 import { ListFilter } from 'lucide-react'
 import { Suspense, useCallback, useMemo, useState } from 'react'
 import { useMediaMatch } from 'rooks'
+
+import { useTranslate } from '@/hooks/useTranslate'
 
 import { clearFilters, getActiveFilterCount, useFilterContext } from '.'
 import { FilterableEntity, MediaFilterForm, SeriesFilterForm } from './form'
@@ -16,7 +17,7 @@ type Props = {
 }
 
 export default function URLFilterDrawer({ entity }: Props) {
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 	const { filters, setFilters } = useFilterContext()
 
 	const [isOpen, setIsOpen] = useState(false)

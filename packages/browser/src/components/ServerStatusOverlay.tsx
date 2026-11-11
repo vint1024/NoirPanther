@@ -1,12 +1,12 @@
 import { Link, Text } from '@stump/components'
-import { useLocaleContext } from '@stump/i18n'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useState } from 'react'
 
+import { useTranslate } from '@/hooks/useTranslate'
 import { useAppStore } from '@/stores'
 
 export default function ServerStatusOverlay() {
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 	const [show, setShow] = useState(false)
 
 	const isConnected = useAppStore((store) => store.isConnectedWithServer)

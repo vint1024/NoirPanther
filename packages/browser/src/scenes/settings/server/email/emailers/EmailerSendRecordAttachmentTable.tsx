@@ -1,6 +1,5 @@
 import { formatBytes } from '@stump/client'
 import { cn, Text } from '@stump/components'
-import { useLocaleContext } from '@stump/i18n'
 import {
 	createColumnHelper,
 	flexRender,
@@ -13,6 +12,7 @@ import AutoSizer from 'react-virtualized-auto-sizer'
 
 import { getTableModels, SortIcon } from '@/components/table'
 import { usePreferences } from '@/hooks'
+import { useTranslate } from '@/hooks/useTranslate'
 
 import { EmailerSendRecord } from './EmailerSendHistoryTable'
 
@@ -20,7 +20,7 @@ type Props = {
 	attachments: EmailerSendRecord['attachmentMeta']
 }
 export default function EmailerSendRecordAttachmentTable({ attachments }: Props) {
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 	const {
 		preferences: { enableHideScrollbar },
 	} = usePreferences()

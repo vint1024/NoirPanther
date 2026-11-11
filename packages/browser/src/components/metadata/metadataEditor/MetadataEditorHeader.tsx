@@ -1,11 +1,12 @@
 import { Button } from '@stump/components'
-import { useLocaleContext } from '@stump/i18n'
+
+import { useTranslate } from '@/hooks/useTranslate'
 
 import { MetadataEditorState, useMetadataEditorContext } from './context'
 
 export const MetadataEditorHeader = () => {
 	const { state, setState, isEditing, onCancel, onSave } = useMetadataEditorContext()
-	const { t } = useLocaleContext()
+	const { translate } = useTranslate()
 
 	// Note: I had to separate the buttons because dynamically setting `type` based
 	// on state would trigger a submit
@@ -19,13 +20,13 @@ export const MetadataEditorHeader = () => {
 					className="h-7 px-2.5 rounded-lg"
 					onClick={onCancel}
 				>
-					{t('common.cancel')}
+					{translate('shared.common.cancel')}
 				</Button>
 			)}
 
 			{isEditing && (
 				<Button type="submit" size="sm" className="h-7 px-2.5 rounded-lg" onClick={onSave}>
-					{t('common.save')}
+					{translate('shared.common.save')}
 				</Button>
 			)}
 
@@ -37,7 +38,7 @@ export const MetadataEditorHeader = () => {
 					className="h-7 px-2.5 rounded-lg"
 					onClick={() => setState(MetadataEditorState.Editing)}
 				>
-					{t('common.edit')}
+					{translate('shared.common.edit')}
 				</Button>
 			)}
 		</div>

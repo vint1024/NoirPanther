@@ -8,12 +8,12 @@ import {
 	MediaMetadataFilterInput,
 	ReadingStatus,
 } from '@stump/graphql'
-import { useLocaleContext } from '@stump/i18n'
 import { useEffect, useMemo, useState } from 'react'
 import { FieldValues, useForm } from 'react-hook-form'
 import z from 'zod'
 
-import { useSeriesContextSafe } from '@/scenes/series/context'
+import { useSeriesContextSafe } from '@/components/series/context'
+import { useTranslate } from '@/hooks/useTranslate'
 
 import { useFilterContext } from '..'
 import AgeRatingFilter from './AgeRatingFilter'
@@ -62,7 +62,7 @@ const schema = z.object({
 export type MediaFilterFormSchema = z.infer<typeof schema>
 
 export default function MediaFilterForm() {
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 
 	const { filters: filtersInput, setFilters } = useFilterContext()
 	const filters = useMemo(() => (filtersInput || {}) as MediaFilterInput, [filtersInput])

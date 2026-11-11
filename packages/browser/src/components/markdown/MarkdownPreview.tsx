@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import { cn, cx, Divider, Heading, Text } from '@stump/components'
-import { useLocaleContext } from '@stump/i18n'
 import { forwardRef, PropsWithChildren, useState } from 'react'
 import ReactMarkdown from 'react-markdown'
 import rehypeRaw from 'rehype-raw'
@@ -8,6 +7,8 @@ import rehypeSanitize, { defaultSchema } from 'rehype-sanitize'
 import remarkDirective from 'remark-directive'
 import remarkDirectiveRehype from 'remark-directive-rehype'
 import remarkGfm from 'remark-gfm'
+
+import { useTranslate } from '@/hooks/useTranslate'
 
 type Props = {
 	children: string
@@ -128,7 +129,7 @@ const YouTubeVideo = ({ id, children }: PropsWithChildren<{ id: string }>) => (
  * A spoiler component, e.g. :spoiler[hidden text]
  */
 const Spoiler = ({ children }: PropsWithChildren) => {
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 	const [isSpoiler, setIsSpoiler] = useState(true)
 
 	return (

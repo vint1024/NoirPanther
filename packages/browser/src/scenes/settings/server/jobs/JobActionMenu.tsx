@@ -1,13 +1,13 @@
 import { useGraphQLMutation, useSDK } from '@stump/client'
 import { Button, DropdownMenu } from '@stump/components'
 import { graphql } from '@stump/graphql'
-import { useLocaleContext } from '@stump/i18n'
 import { useQueryClient } from '@tanstack/react-query'
 import { Ban, Database, FileClock, ListX, MoreVertical, Trash2 } from 'lucide-react'
 import { useCallback, useMemo } from 'react'
 import { useNavigate } from 'react-router'
 import { toast } from 'sonner'
 
+import { useTranslate } from '@/hooks/useTranslate'
 import { usePaths } from '@/paths'
 
 import { prefetchJobLogs } from './JobDataInspector'
@@ -39,7 +39,7 @@ type Props = {
 }
 
 export default function JobActionMenu({ job, onInspect }: Props) {
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 	const paths = usePaths()
 	const navigate = useNavigate()
 	const client = useQueryClient()
@@ -115,26 +115,26 @@ export default function JobActionMenu({ job, onInspect }: Props) {
 				? [
 						{
 							label: t('scenes.settings.server.jobs.JobActionMenu.cancel'),
-							leftIcon: <Ban className="mr-2 h-4 w-4" />,
+							leftIcon: <Ban />,
 							onClick: () => handleAction('cancel'),
 						},
 					]
 				: []),
 			{
 				label: 'Inspect',
-				leftIcon: <Database className="mr-2 h-4 w-4" />,
+				leftIcon: <Database />,
 				onClick: () => onInspect(),
 			},
 			...(hasLogs
 				? [
 						{
 							label: t('scenes.settings.server.jobs.JobActionMenu.viewLogs'),
-							leftIcon: <FileClock className="mr-2 h-4 w-4" />,
+							leftIcon: <FileClock />,
 							onClick: () => navigate(paths.serverLogs(jobId)),
 						},
 						{
 							label: t('scenes.settings.server.jobs.JobActionMenu.clearLogs'),
-							leftIcon: <ListX className="mr-2 h-4 w-4" />,
+							leftIcon: <ListX />,
 							onClick: () => handleAction('deleteLogs'),
 						},
 					]
@@ -144,13 +144,14 @@ export default function JobActionMenu({ job, onInspect }: Props) {
 				? [
 						{
 							label: t('scenes.settings.server.jobs.JobActionMenu.delete'),
-							leftIcon: <Trash2 className="mr-2 h-4 w-4" />,
+							leftIcon: <Trash2 />,
 							onClick: () => handleAction('delete'),
+							variant: 'destructive' as const,
 						},
 					]
 				: []),
 		],
-		[isCancelable, isDeletable, hasLogs, jobId, navigate, onInspect, handleAction, paths],
+		[isCancelable, isDeletable, hasLogs, jobId, navigate, onInspect, handleAction, paths, t],
 	)
 
 	const onTriggerPressed = () => {

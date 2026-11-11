@@ -1,14 +1,14 @@
 import { ButtonOrLink, Heading, Text } from '@stump/components'
 import { UserPermission } from '@stump/graphql'
-import { useLocaleContext } from '@stump/i18n'
 import { Suspense } from 'react'
 
 import { useAppContext } from '@/context'
+import { useTranslate } from '@/hooks/useTranslate'
 
 import UserTable from './UserTable'
 
 export default function UserTableSection() {
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 	const { checkPermission } = useAppContext()
 
 	return (

@@ -11,8 +11,6 @@ on:
 jobs:
   yarn-audit:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
 
     steps:
       - name: Checkout code
@@ -26,21 +24,11 @@ jobs:
       - name: Install dependencies
         run: yarn install --frozen-lockfile
 
-      # FORK CHANGE. Upstream files a GitHub issue with the findings; this fork has issues
-      # turned off, so that step failed every Monday with "the repository has disabled
-      # issues" — a weekly e-mail that said nothing about the dependencies. The findings go
-      # to the job log instead and the job fails on them, so the same e-mail arrives with a
-      # cause worth reading. (Restore the upstream version if issues are ever enabled.)
       - name: Run yarn audit
-        run: |
-          # prevent non-zero exit from killing the job before we can print anything
-          set +e
-          AUDIT_OUTPUT=$(yarn audit --groups dependencies 2>&1)
-          AUDIT_EXIT_CODE=$?
-          set -e
-
-          # yarn audit exits 0 when no vulnerabilities are found
-          if [ "$AUDIT_EXIT_CODE" -ne 0 ]; then
-            echo "$AUDIT_OUTPUT"
-            exit 1
-          fi
+        # TODO(expo): once upgrade of metro, check if resolved
+        # 1138808 -> image-size: there is no patch available, and this dep is pulled in by
+        #            metro bundler (which is build-time only and ends up in the app bundle)
+        # 1138809 -> image-size: same as above
+        # 1239765 -> image-size: same as above
+        # 1239766 -> image-size: same as above
+        run: ./scripts/github/yarn-audit-with-allowlist.sh 1138808 1138809 1239765 1239766

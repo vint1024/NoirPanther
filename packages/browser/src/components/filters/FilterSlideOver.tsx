@@ -1,10 +1,11 @@
 import { Button, Sheet, Text } from '@stump/components'
 import { LibraryFilterInput, MediaFilterInput, SeriesFilterInput } from '@stump/graphql'
-import { useLocaleContext } from '@stump/i18n'
 import { Filter } from 'lucide-react'
 import { useState } from 'react'
 import { useMediaMatch } from 'rooks'
 import { match } from 'ts-pattern'
+
+import { useTranslate } from '@/hooks/useTranslate'
 
 import { FilterInput, useFilterContext } from './context'
 import { FilterableEntity, MediaFilterForm, SeriesFilterForm } from './form'
@@ -25,7 +26,7 @@ type Props = {
  * A component that renders a slide over with filter options.
  */
 export default function FilterSlideOver({ prompt, formVariant }: Props) {
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 	const { filters, setFilters } = useFilterContext()
 
 	const [isOpen, setIsOpen] = useState(false)

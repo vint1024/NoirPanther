@@ -1,13 +1,14 @@
 import { Label, NativeSelect, Text } from '@stump/components'
-import { useLocaleContext } from '@stump/i18n'
 import { useFormContext } from 'react-hook-form'
+
+import { useTranslate } from '@/hooks/useTranslate'
 
 import { CreateOrUpdateLibrarySchema } from '../schema'
 
 export default function DefaultReadingSettings() {
 	const form = useFormContext<CreateOrUpdateLibrarySchema>()
 
-	const { t } = useLocaleContext()
+	const { t, translate } = useTranslate()
 
 	return (
 		<>
@@ -29,19 +30,15 @@ export default function DefaultReadingSettings() {
 				</div>
 
 				<div className="gap-2 flex flex-col">
-					<Label>{t(getKey('readingDirection.label'))}</Label>
+					<Label>{translate('shared.readerSettings.readingDirection.label')}</Label>
 					<NativeSelect
 						options={[
 							{
-								label: t(
-									'settingsScene.app/reader.sections.universal.sections.readingDirection.ltr',
-								),
+								label: translate('shared.readerSettings.readingDirection.options.LTR'),
 								value: 'LTR',
 							},
 							{
-								label: t(
-									'settingsScene.app/reader.sections.universal.sections.readingDirection.rtl',
-								),
+								label: translate('shared.readerSettings.readingDirection.options.RTL'),
 								value: 'RTL',
 							},
 						]}
@@ -58,11 +55,13 @@ export default function DefaultReadingSettings() {
 				<NativeSelect
 					options={[
 						{
-							label: t('imageReader.settings.readingMode.options.verticalScroll'),
+							label: t('components.readers.imageBased.container.ReadingModeSelect.verticalScroll'),
 							value: 'CONTINUOUS_VERTICAL',
 						},
 						{
-							label: t('imageReader.settings.readingMode.options.horizontalScroll'),
+							label: t(
+								'components.readers.imageBased.container.ReadingModeSelect.horizontalScroll',
+							),
 							value: 'CONTINUOUS_HORIZONTAL',
 						},
 						{ label: 'Paged', value: 'PAGED' },

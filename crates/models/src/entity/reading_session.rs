@@ -4,7 +4,7 @@ use sea_orm::{
 	entity::prelude::*,
 	prelude::async_trait::async_trait,
 	sea_query::{Alias, ConditionType, Query, SelectStatement},
-	ActiveValue, Condition, DbBackend, DeriveEntityModel, FromJsonQueryResult,
+	ActiveValue, Condition, DbBackend, DeriveEntityModel, ExprTrait, FromJsonQueryResult,
 	FromQueryResult, JoinType, QueryOrder, QuerySelect, RelationDef,
 };
 use serde::{Deserialize, Serialize};
@@ -15,11 +15,16 @@ use crate::{
 	shared::{enums::ReadingStatus, readium::ReadiumLocator},
 };
 
-use super::user::AuthUser;
+use super::{
+	media,
+	user::{self, AuthUser},
+};
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, FromJsonQueryResult)]
 pub struct DeviceIds(pub Vec<String>);
 
+// TODO: add optional timezone
+#[sea_orm::model]
 #[derive(Clone, Debug, PartialEq, DeriveEntityModel, Eq, SimpleObject)]
 #[graphql(name = "ReadingSessionModel")]
 #[sea_orm(table_name = "reading_sessions")]
@@ -56,9 +61,6 @@ pub struct Model {
 	#[sea_orm(column_type = "Text")]
 	pub status: ReadingStatus,
 
-	#[sea_orm(column_type = "Text", nullable)]
-	pub notes: Option<String>,
-
 	/// all device ids that contributed updates to this session
 	#[graphql(skip)]
 	#[sea_orm(column_type = "Json", nullable)]
@@ -71,6 +73,24 @@ pub struct Model {
 
 	pub created_at: DateTimeWithTimeZone,
 	pub updated_at: Option<DateTimeWithTimeZone>,
+	#[sea_orm(
+		belongs_to,
+		from = "media_id",
+		to = "id",
+		on_update = "Cascade",
+		on_delete = "Cascade"
+	)]
+	#[graphql(skip)]
+	pub media: BelongsTo<media::Entity>,
+	#[sea_orm(
+		belongs_to,
+		from = "user_id",
+		to = "id",
+		on_update = "Cascade",
+		on_delete = "Cascade"
+	)]
+	#[graphql(skip)]
+	pub user: BelongsTo<user::Entity>,
 }
 
 impl Model {
@@ -103,11 +123,13 @@ pub struct ModelWithDevice {
 /// backend-specific SQL (`json_extract` on SQLite, `->>` on PostgreSQL, …), so
 /// the caller passes the active [`DbBackend`].
 ///
-/// sea-orm always emits the relation's own `from = to` predicate; it is OR-ed
-/// with the real condition and compares `reading_sessions.user_id` (text)
-/// with the device id, so it never matches — but it stays type-valid on every
-/// backend (`device_ids = id` was `json = text`, an error on PostgreSQL; the
-/// integer session id would be `integer = text`).
+/// Since Stump 0.1.12 a reading device is keyed by `(id, user_id)`: two users
+/// may each have a device with the same id. The relation's own `from = to`
+/// predicate is therefore the owner (`reading_sessions.user_id =
+/// reading_devices.user_id`), AND-ed with the first-device match, so a session
+/// never picks up another user's device of the same name. (Before, the
+/// predicate was a never-matching placeholder OR-ed with the real condition;
+/// `device_ids = id` itself is `json = text`, an error on PostgreSQL.)
 pub fn device_join(backend: DbBackend) -> RelationDef {
 	let first_device_matches = match backend {
 		DbBackend::Postgres => {
@@ -117,14 +139,14 @@ pub fn device_join(backend: DbBackend) -> RelationDef {
 			"JSON_UNQUOTE(JSON_EXTRACT(reading_sessions.device_ids, '$[0]')) = reading_devices.id"
 		},
 		// https://sqlite.org/json1.html#the_json_extract_function
-		DbBackend::Sqlite => {
+		DbBackend::Sqlite | _ => {
 			"json_extract(reading_sessions.device_ids, '$[0]') = reading_devices.id"
 		},
 	};
 	Entity::belongs_to(reading_device::Entity)
 		.from(Column::UserId)
-		.to(reading_device::Column::Id)
-		.condition_type(ConditionType::Any)
+		.to(reading_device::Column::UserId)
+		.condition_type(ConditionType::All)
 		.on_condition(move |_left, _right| {
 			Condition::all().add(Expr::cust(first_device_matches))
 		})
@@ -157,38 +179,6 @@ impl FromQueryResult for ModelWithDevice {
 
 // note: because DeviceIds is a JSON col we can't derive the relation, to do that we'd
 // need a junction table instead, but i don't wanna deal with that rn so it's fine
-#[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
-pub enum Relation {
-	#[sea_orm(
-		belongs_to = "super::media::Entity",
-		from = "Column::MediaId",
-		to = "super::media::Column::Id",
-		on_update = "Cascade",
-		on_delete = "Cascade"
-	)]
-	Media,
-	#[sea_orm(
-		belongs_to = "super::user::Entity",
-		from = "Column::UserId",
-		to = "super::user::Column::Id",
-		on_update = "Cascade",
-		on_delete = "Cascade"
-	)]
-	User,
-}
-
-impl Related<super::media::Entity> for Entity {
-	fn to() -> RelationDef {
-		Relation::Media.def()
-	}
-}
-
-impl Related<super::user::Entity> for Entity {
-	fn to() -> RelationDef {
-		Relation::User.def()
-	}
-}
-
 impl Entity {
 	/// subquery used to detect if there is a newer session row for the same
 	/// `(user_id, media_id)` as the outer `reading_sessions` row
@@ -297,7 +287,7 @@ mod device_join_tests {
 		let pg = ModelWithDevice::find(DbBackend::Postgres)
 			.build(DbBackend::Postgres)
 			.to_string();
-		assert!(pg.contains(r#"LEFT JOIN "reading_devices" ON "reading_sessions"."user_id" = "reading_devices"."id" OR (reading_sessions.device_ids->>0 = reading_devices.id)"#), "{pg}");
+		assert!(pg.contains(r#"LEFT JOIN "reading_devices" ON "reading_sessions"."user_id" = "reading_devices"."user_id" AND (reading_sessions.device_ids->>0 = reading_devices.id)"#), "{pg}");
 		assert!(
 			!pg.contains("device_ids\" ="),
 			"json = text comparison must not be emitted: {pg}"
@@ -306,6 +296,6 @@ mod device_join_tests {
 		let sqlite = ModelWithDevice::find(DbBackend::Sqlite)
 			.build(DbBackend::Sqlite)
 			.to_string();
-		assert!(sqlite.contains("OR (json_extract(reading_sessions.device_ids, '$[0]') = reading_devices.id)"), "{sqlite}");
+		assert!(sqlite.contains(r#""reading_sessions"."user_id" = "reading_devices"."user_id" AND (json_extract(reading_sessions.device_ids, '$[0]') = reading_devices.id)"#), "{sqlite}");
 	}
 }

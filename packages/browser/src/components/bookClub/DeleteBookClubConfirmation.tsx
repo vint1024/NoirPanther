@@ -1,9 +1,10 @@
 import { useGraphQLMutation } from '@stump/client'
 import { ConfirmationModal } from '@stump/components'
 import { graphql } from '@stump/graphql'
-import { useLocaleContext } from '@stump/i18n'
 import { useNavigate } from 'react-router'
 import { toast } from 'sonner'
+
+import { useTranslate } from '@/hooks/useTranslate'
 
 import { usePaths } from '../../paths'
 
@@ -23,7 +24,7 @@ type Props = {
 }
 
 export default function DeleteBookClubConfirmation({ isOpen, id, onClose, trigger }: Props) {
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 	const paths = usePaths()
 	const navigate = useNavigate()
 

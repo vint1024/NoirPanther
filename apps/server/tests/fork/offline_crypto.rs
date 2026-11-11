@@ -56,8 +56,8 @@ async fn setup_book(app: &TestApp) -> (media::Model, PathBuf) {
 	.await;
 	let book = books.into_iter().next().expect("one book");
 
-	let fixture = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-		.join("../../core/integration-tests/data/book.epub")
+	let fixture = tests::fixtures::test_data_dir()
+		.join("book.epub")
 		.canonicalize()
 		.expect("book.epub fixture");
 

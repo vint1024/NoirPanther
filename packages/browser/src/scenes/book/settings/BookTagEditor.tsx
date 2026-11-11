@@ -1,12 +1,15 @@
 import { useGraphQLMutation, useSDK } from '@stump/client'
 import { Heading, Text } from '@stump/components'
 import { graphql, Tag } from '@stump/graphql'
-import { useLocaleContext } from '@stump/i18n'
 import { useQueryClient } from '@tanstack/react-query'
 import { useCallback } from 'react'
 import { toast } from 'sonner'
 
 import TagSelect, { TagOption } from '@/components/TagSelect'
+import { useTranslate } from '@/hooks/useTranslate'
+
+// TODO(ui): i dislike the current ui for editing tags in general, there's gotta be something better than a
+// combo box. spacedrive did a sort of grid but that doesn't quite scale either ig
 
 const mutation = graphql(`
 	mutation BookTagEditorSetTags($id: ID!, $tags: [String!]!) {
@@ -26,7 +29,7 @@ type Props = {
 }
 
 export default function BookTagEditor({ mediaId, tags }: Props) {
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 	const { sdk } = useSDK()
 	const client = useQueryClient()
 

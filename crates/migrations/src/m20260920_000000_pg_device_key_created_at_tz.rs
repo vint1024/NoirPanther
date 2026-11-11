@@ -18,7 +18,7 @@ impl MigrationTrait for Migration {
 		let conn = manager.get_connection();
 		if conn.get_database_backend() == DbBackend::Postgres {
 			// Existing rows were written as UTC by the server, so read them back as UTC.
-			conn.execute(Statement::from_string(
+			conn.execute_raw(Statement::from_string(
 				DbBackend::Postgres,
 				r#"ALTER TABLE device_public_keys
 				ALTER COLUMN created_at TYPE TIMESTAMPTZ
@@ -32,7 +32,7 @@ impl MigrationTrait for Migration {
 	async fn down(&self, manager: &SchemaManager) -> Result<(), DbErr> {
 		let conn = manager.get_connection();
 		if conn.get_database_backend() == DbBackend::Postgres {
-			conn.execute(Statement::from_string(
+			conn.execute_raw(Statement::from_string(
 				DbBackend::Postgres,
 				r#"ALTER TABLE device_public_keys
 				ALTER COLUMN created_at TYPE TIMESTAMP

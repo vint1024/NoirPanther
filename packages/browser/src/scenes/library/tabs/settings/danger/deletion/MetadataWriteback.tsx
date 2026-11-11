@@ -1,9 +1,10 @@
 import { useGraphQLMutation } from '@stump/client'
 import { Button, CheckBox, ConfirmationModal, Heading, Text } from '@stump/components'
 import { graphql } from '@stump/graphql'
-import { useLocaleContext } from '@stump/i18n'
 import { useState } from 'react'
 import { toast } from 'sonner'
+
+import { useTranslate } from '@/hooks/useTranslate'
 
 import { useLibraryManagement } from '../../context'
 
@@ -30,7 +31,7 @@ export default function MetadataWriteback() {
 	const {
 		library: { id },
 	} = useLibraryManagement()
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 
 	const [backup, setBackup] = useState(false)
 	const [showConfirmation, setShowConfirmation] = useState(false)

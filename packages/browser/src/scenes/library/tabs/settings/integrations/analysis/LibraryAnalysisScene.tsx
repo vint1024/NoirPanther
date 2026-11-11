@@ -1,11 +1,12 @@
 import { Alert, AlertDescription, AlertTitle } from '@stump/components'
-import { useLocaleContext } from '@stump/i18n'
 import { AlertTriangle } from 'lucide-react'
+
+import { useTranslate } from '@/hooks/useTranslate'
 
 import AnalyzeMedia from './AnalyzeMedia'
 
 export default function LibraryAnalysisScene() {
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 	return (
 		<div className="gap-12 flex flex-col">
 			<Alert variant="warning">

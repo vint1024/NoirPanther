@@ -1,6 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Button, Form } from '@stump/components'
-import { useLocaleContext } from '@stump/i18n'
 import { useCallback, useEffect, useMemo } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { useDebouncedValue } from 'rooks'
@@ -12,6 +11,7 @@ import {
 	DefaultReadingSettings,
 	formDefaults,
 } from '@/components/library/createOrUpdate'
+import { useTranslate } from '@/hooks/useTranslate'
 
 import { useLibraryManagement } from '../../context'
 
@@ -28,7 +28,7 @@ type PatchParams = Partial<
 >
 
 export default function ReadingDefaultsScene() {
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 	const { library, patch } = useLibraryManagement()
 
 	const handleSubmit = useCallback(
@@ -100,7 +100,7 @@ export default function ReadingDefaultsScene() {
 	return (
 		<Form
 			id="reading-defaults"
-			fieldsetClassName="flex flex-col gap-12 md:max-w-xl"
+			fieldsetClassName="flex flex-col gap-12"
 			form={form}
 			onSubmit={handleSubmit}
 		>

@@ -24,5 +24,6 @@ filter-gen = { path = "../../crates/macros/filter-gen" }
 libsqlite3-sys = "0.30"
 
 [dev-dependencies]
+tokio.workspace = true
 tokio-test.workspace = true
 pretty_assertions.workspace = true

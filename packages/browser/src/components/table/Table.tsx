@@ -1,5 +1,4 @@
 import { cn, Heading, NativeSelect, Text } from '@stump/components'
-import { useLocaleContext } from '@stump/i18n'
 import {
 	Column,
 	ColumnDef,
@@ -21,6 +20,7 @@ import { CSSProperties, useEffect, useMemo, useRef, useState } from 'react'
 
 import { usePreferences } from '@/hooks/usePreferences'
 import { useTheme } from '@/hooks/useTheme'
+import { useTranslate } from '@/hooks/useTranslate'
 
 import TablePagination from './Pagination'
 import TableFilterInput from './TableFilterInput'
@@ -56,7 +56,7 @@ export default function Table<T, V>({
 	totalCount,
 	...props
 }: TableProps<T, V>) {
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 	const rootRef = useRef<HTMLDivElement | null>(null)
 	const viewportRef = useRef<HTMLDivElement | null>(null)
 

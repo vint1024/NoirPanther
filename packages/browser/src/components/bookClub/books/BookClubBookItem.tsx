@@ -1,6 +1,5 @@
 import { AspectRatio, Badge, Card, cx, Heading, Link, Text } from '@stump/components'
 import { FragmentType, graphql, useFragment } from '@stump/graphql'
-import { useLocaleContext } from '@stump/i18n'
 import { differenceInDays, formatDistanceToNow } from 'date-fns'
 import { Book } from 'lucide-react'
 import pluralize from 'pluralize'
@@ -8,6 +7,7 @@ import { useMemo } from 'react'
 import { match } from 'ts-pattern'
 
 import { EntityImage } from '@/components/entity'
+import { useTranslate } from '@/hooks/useTranslate'
 import { usePaths } from '@/paths'
 
 import { useBookClubContext } from '../context'
@@ -39,7 +39,7 @@ type Props = {
 	data: FragmentType<typeof fragment>
 }
 export default function BookClubBookItem({ data }: Props) {
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 	const paths = usePaths()
 	const book = useFragment(fragment, data)
 

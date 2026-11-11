@@ -1,14 +1,15 @@
 import { Button, cx } from '@stump/components'
 import { OrderDirection } from '@stump/graphql'
-import { useLocaleContext } from '@stump/i18n'
 import { SortAsc } from 'lucide-react'
+
+import { useTranslate } from '@/hooks/useTranslate'
 
 type Props = {
 	value?: OrderDirection
 	onChange: (value: OrderDirection) => void
 }
 export default function OrderByDirection({ value, onChange }: Props) {
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 
 	return (
 		<Button

@@ -6,8 +6,8 @@ use models::{
 };
 use sea_orm::{
 	prelude::DateTimeWithTimeZone,
-	sea_query::{Alias, ConditionExpression, Expr, Func, FunctionCall},
-	ColumnTrait, Condition, Value,
+	sea_query::{Alias, Expr, Func, FunctionCall},
+	ColumnTrait, Condition, ExprTrait, Value,
 };
 use serde::{Deserialize, Serialize};
 
@@ -225,7 +225,7 @@ where
 pub(crate) fn apply_numeric_filter<C, T>(
 	column: C,
 	filter: NumericFilter<T>,
-) -> impl Into<ConditionExpression>
+) -> impl Into<Condition>
 where
 	C: sea_orm::ColumnTrait,
 	T: InputType + Into<Value>,

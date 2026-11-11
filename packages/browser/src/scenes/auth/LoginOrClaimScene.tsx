@@ -10,7 +10,6 @@ import {
 	Input,
 	PasswordInput,
 } from '@stump/components'
-import { useLocaleContext } from '@stump/i18n'
 import { isAxiosError } from '@stump/sdk'
 import { useQuery } from '@tanstack/react-query'
 import { motion, Variants } from 'framer-motion'
@@ -21,6 +20,7 @@ import { useNavigate, useSearchParams } from 'react-router'
 import { toast } from 'sonner'
 import { z } from 'zod'
 
+import { useTranslate } from '@/hooks/useTranslate'
 import { useAppStore, useUserStore } from '@/stores'
 
 /** True when the page runs as an installed (standalone) PWA */
@@ -58,7 +58,7 @@ export default function LoginOrClaimScene() {
 		setUser(existingUser)
 		navigate(redirect, { replace: true })
 	}, [existingUser, hasSession, navigate, redirect, setUser])
-	const { t } = useLocaleContext()
+	const { t, translate } = useTranslate()
 	const {
 		isClaimed,
 		isCheckingClaimed,
@@ -75,7 +75,6 @@ export default function LoginOrClaimScene() {
 				exact: false,
 			})
 			if (redirect.includes('/api')) {
-				// eslint-disable-next-line react-compiler/react-compiler
 				window.location.href = redirect
 			} else {
 				navigate(redirect, { replace: true })
@@ -332,7 +331,7 @@ export default function LoginOrClaimScene() {
 								onClick={() => setShowServers(true)}
 							>
 								<span className="text-sm font-semibold text-muted-foreground transition-colors duration-100 group-hover:text-foreground">
-									{t('common.goToServers')}
+									{translate('shared.common.goToServers')}
 								</span>
 
 								<ArrowRight className="h-5 w-5 text-muted-foreground group-hover:text-foreground" />

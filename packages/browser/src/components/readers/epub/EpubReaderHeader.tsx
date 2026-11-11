@@ -1,8 +1,8 @@
 import { cn, Spacer, Text } from '@stump/components'
-import { useLocaleContext } from '@stump/i18n'
 import { ArrowLeft } from 'lucide-react'
 import { Link } from 'react-router'
 
+import { useTranslate } from '@/hooks/useTranslate'
 import { useBookPreferences } from '@/scenes/book/reader/useBookPreferences'
 
 import { usePaths } from '../../../paths'
@@ -18,7 +18,7 @@ import {
 import { LocationManager } from './locations'
 
 export default function EpubReaderHeader() {
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 	const paths = usePaths()
 	const {
 		readerMeta: { bookEntity },

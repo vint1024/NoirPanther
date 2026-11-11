@@ -1,12 +1,12 @@
 import { useGraphQLMutation, useSDK } from '@stump/client'
 import { Badge, Card, Text, ToolTip } from '@stump/components'
 import { FragmentType, graphql, useFragment } from '@stump/graphql'
-import { useLocaleContext } from '@stump/i18n'
 import { useQueryClient } from '@tanstack/react-query'
 import { Sparkles } from 'lucide-react'
 import { Suspense, useCallback, useMemo } from 'react'
 import { useNavigate } from 'react-router'
 
+import { useTranslate } from '@/hooks/useTranslate'
 import { usePaths } from '@/paths'
 
 import { useEmailerSettingsContext } from '../context'
@@ -43,7 +43,7 @@ type Props = {
 }
 
 export default function EmailerListItem({ fragment }: Props) {
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 	const paths = usePaths()
 	const navigate = useNavigate()
 	const emailer = useFragment(EmailerListItemFragment, fragment)

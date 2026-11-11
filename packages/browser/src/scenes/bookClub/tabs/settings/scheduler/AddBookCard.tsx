@@ -1,11 +1,11 @@
 import { AspectRatio, Button, Card, DatePicker, Heading, Input, Text } from '@stump/components'
-import { BookCardFragment } from '@stump/graphql'
-import { useLocaleContext } from '@stump/i18n'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useFormContext } from 'react-hook-form'
 
+import type { BookSearchSelection } from '@/components/book/BookSearch'
 import BookSearchOverlay from '@/components/book/BookSearchOverlay'
 import { EntityImage } from '@/components/entity'
+import { useTranslate } from '@/hooks/useTranslate'
 
 import { defaultBook, Schema } from './CreateOrAddToScheduleForm'
 
@@ -16,8 +16,8 @@ type Props = {
 // FIXME(clubs): this component is a MESS and desperately needs a rewrite
 
 export default function AddBookCard({ index }: Props) {
-	const { t } = useLocaleContext()
-	const [selectedBook, setSelectedBook] = useState<BookCardFragment | null>(null)
+	const { t } = useTranslate()
+	const [selectedBook, setSelectedBook] = useState<BookSearchSelection | null>(null)
 
 	const form = useFormContext<Schema>()
 
@@ -48,7 +48,7 @@ export default function AddBookCard({ index }: Props) {
 	}, [isEntityBook, selectedBook, form, index])
 
 	const handleSelectBook = useCallback(
-		(book: BookCardFragment) => {
+		(book: BookSearchSelection) => {
 			form.setValue(`books.${index}.book.id`, book.id)
 			setSelectedBook(book)
 		},
@@ -125,7 +125,8 @@ export default function AddBookCard({ index }: Props) {
 						{t('scenes.bookClub.tabs.settings.scheduler.AddBookCard.externalBookHeading')}
 					</Heading>
 					<Text variant="muted" size="sm" className="mt-1">
-						{t('scenes.bookClub.tabs.settings.scheduler.AddBookCard.externalBookDescription')}
+						If you want to add a book that isn&apos;t in your library, you can add information about
+						it here
 					</Text>
 				</div>
 
@@ -171,7 +172,8 @@ export default function AddBookCard({ index }: Props) {
 					{t('scenes.bookClub.tabs.settings.scheduler.AddBookCard.configureDatesHeading')}
 				</Heading>
 				<Text variant="muted" size="sm" className="mt-1">
-					{t('scenes.bookClub.tabs.settings.scheduler.AddBookCard.configureDatesDescription')}
+					If not provided, the start and end dates will be set to a reasonable default based on the
+					last book&apos;s end date
 				</Text>
 			</div>
 

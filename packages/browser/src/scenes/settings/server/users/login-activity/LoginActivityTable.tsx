@@ -1,7 +1,7 @@
 import { useSDK, useSuspenseGraphQL } from '@stump/client'
 import { Badge, Card, Text } from '@stump/components'
 import { graphql, LoginActivityTableQuery } from '@stump/graphql'
-import { intlDate, useLocaleContext } from '@stump/i18n'
+import { intlDate } from '@stump/i18n'
 import { Api } from '@stump/sdk'
 import { QueryClient } from '@tanstack/react-query'
 import {
@@ -14,6 +14,7 @@ import { Fingerprint, Slash } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
 import { Table } from '@/components/table'
+import { useTranslate } from '@/hooks/useTranslate'
 
 import UsernameRow from '../user-table/UsernameRow'
 
@@ -46,7 +47,7 @@ export const prefetchLoginActivity = async (sdk: Api, client: QueryClient) =>
 	})
 
 export default function LoginActivityTable() {
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 	const { sdk } = useSDK()
 	const {
 		data: { loginActivity },

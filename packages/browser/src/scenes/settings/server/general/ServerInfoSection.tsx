@@ -7,27 +7,28 @@ import {
 	cn,
 	Link,
 	NewCard,
+	TemplatedTranslationText,
 	Text,
 	TEXT_VARIANTS,
 } from '@stump/components'
 import { extractErrorMessage } from '@stump/graphql'
-import { intlDate, useLocaleContext } from '@stump/i18n'
+import { intlDate } from '@stump/i18n'
 import toUpper from 'lodash/toUpper'
 import { Copy, CopyCheck, Info } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { toast } from 'sonner'
 
+import { useTranslate } from '@/hooks/useTranslate'
+
+// NoirPanther (A25): versions are `<Stump semver>-rN` and live in the fork's releases
 const REPO_URL = 'https://github.com/vint1024/NoirPanther'
 const IS_DEV = import.meta.env.DEV
 
 export default function ServerInfoSection() {
 	const version = useStumpVersion()
 
-	const { t } = useLocaleContext()
+	const { translate } = useTranslate()
 
-	// NoirPanther releases are versioned `<Stump semver>-r<N>` (e.g. 0.1.9-r1): built from
-	// that Stump release, `rN` being the fork revision on top of it. Releases are tagged
-	// `v<semver>`; builds outside the scheme (local/dev) just link to the repository.
 	const semver = version?.semver
 	const versionUrl = useMemo(
 		() => (semver && /-r\d+$/.test(semver) ? `${REPO_URL}/releases/tag/v${semver}` : REPO_URL),
@@ -39,9 +40,6 @@ export default function ServerInfoSection() {
 		[version],
 	)
 
-	// The fork ships a single "stable" channel; default to it so the field always
-	// shows, and surface it as "NoirPanther (<channel>)" while keeping the raw
-	// value for the non-stable warning below.
 	const rawChannel = useMemo(
 		() => version?.buildChannel || (IS_DEV ? 'local' : 'stable'),
 		[version],
@@ -78,12 +76,9 @@ export default function ServerInfoSection() {
 			await navigator.clipboard.writeText(debugInfoString)
 			setDidCopyDebugInfo(true)
 		} catch (error) {
-			toast.error(
-				t('settingsScene.server/general.sections.serverInfo.debugInfo.copyDebugInfoFailed'),
-				{
-					description: extractErrorMessage(error, t('common.unknownError')),
-				},
-			)
+			toast.error(translate('shared.serverSettings.serverInfo.debugInfo.copyDebugInfoFailed'), {
+				description: extractErrorMessage(error, translate('shared.common.unknownError')),
+			})
 			return
 		}
 	}
@@ -100,10 +95,10 @@ export default function ServerInfoSection() {
 	return (
 		<div className="gap-4 flex flex-col">
 			<NewCard
-				label={t('settingsScene.server/general.sections.serverInfo.title')}
-				description={t('settingsScene.server/general.sections.serverInfo.description')}
+				label={translate('shared.serverSettings.serverInfo.title')}
+				description={translate('shared.serverSettings.serverInfo.description')}
 			>
-				<NewCard.Row label={t('settingsScene.server/general.sections.serverInfo.version')}>
+				<NewCard.Row label={translate('shared.serverSettings.serverInfo.version')}>
 					<Link
 						href={versionUrl}
 						target="__blank"
@@ -118,15 +113,13 @@ export default function ServerInfoSection() {
 					</Link>
 				</NewCard.Row>
 
-				<NewCard.Row label={t('settingsScene.server/general.sections.serverInfo.build')}>
+				<NewCard.Row label={translate('shared.serverSettings.serverInfo.build')}>
 					<Text size="sm" variant="muted">
-						{buildChannel
-							? toUpper(buildChannel.charAt(0)) + buildChannel.slice(1)
-							: t('common.unknown')}
+						{buildChannel}
 					</Text>
 				</NewCard.Row>
 
-				<NewCard.Row label={t('settingsScene.server/general.sections.serverInfo.exactCommit')}>
+				<NewCard.Row label={translate('shared.serverSettings.serverInfo.exactCommit')}>
 					<Link
 						href={commitUrl}
 						target="__blank"
@@ -153,12 +146,12 @@ export default function ServerInfoSection() {
 				</NewCard.Row>
 
 				<NewCard.Row
-					label={t('settingsScene.server/general.sections.serverInfo.debugInfo.label')}
-					description={t('settingsScene.server/general.sections.serverInfo.debugInfo.description')}
+					label={translate('shared.serverSettings.serverInfo.debugInfo.label')}
+					description={translate('shared.serverSettings.serverInfo.debugInfo.description')}
 				>
 					<Button variant="outline" size="sm" onClick={onCopyDebugInfo} className="gap-x-2">
 						<CopyIcon className="size-3" />
-						{t('common.copy')}
+						{translate('shared.common.copy')}
 					</Button>
 				</NewCard.Row>
 			</NewCard>
@@ -167,14 +160,21 @@ export default function ServerInfoSection() {
 				<Alert variant="info">
 					<Info className="h-4 w-4" />
 					<AlertTitle>
-						{t('settingsScene.server/general.sections.serverInfo.nonStableChannel.title')}
+						{translate('shared.serverSettings.serverInfo.nonStableChannel.title')}
 					</AlertTitle>
 					<AlertDescription className="flex">
-						{t('settingsScene.server/general.sections.serverInfo.nonStableChannel.description.0')}{' '}
-						<span className="font-semibold">
-							{toUpper(rawChannel.charAt(0)) + rawChannel.slice(1)}
-						</span>{' '}
-						{t('settingsScene.server/general.sections.serverInfo.nonStableChannel.description.1')}
+						<TemplatedTranslationText
+							className="text-foreground-muted"
+							fakeTranslation={translate(
+								'shared.serverSettings.serverInfo.nonStableChannel.description',
+								{
+									channelName: 'CHANNEL_NAME',
+								},
+							)}
+							values={{
+								CHANNEL_NAME: toUpper(rawChannel.charAt(0)) + rawChannel.slice(1),
+							}}
+						/>
 					</AlertDescription>
 				</Alert>
 			)}

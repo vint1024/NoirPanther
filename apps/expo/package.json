@@ -5,6 +5,8 @@
 	"license": "GPL-3.0-only",
 	"scripts": {
 		"dev": "expo start -c --ios",
+		"check-types": "tsc --noEmit",
+		"lint": "eslint .",
 		"dev:web": "expo start -c --web",
 		"dev:android": "expo start -c --android",
 		"android": "expo run:android -d",
@@ -19,8 +21,7 @@
 		"ios:format": "swiftformat ./modules",
 		"ts:format": "prettier --config ../../prettier.config.js --ignore-path ../../.prettierignore --write .",
 		"format": "yarn ts:format && yarn ios:format && yarn android:format",
-		"clean": "rimraf .expo node_modules ios android",
-		"check-types": "tsc -b tsconfig.json"
+		"clean": "rimraf .expo node_modules ios android"
 	},
 	"dependencies": {
 		"@codeherence/react-native-header": "^0.14.0",
@@ -71,6 +72,7 @@
 		"expo-build-properties": "~56.0.19",
 		"expo-constants": "~56.0.18",
 		"expo-crypto": "~56.0.4",
+		"expo-device": "~56.0.4",
 		"expo-dev-client": "~56.0.20",
 		"expo-file-system": "~56.0.8",
 		"expo-font": "~56.0.7",
@@ -102,7 +104,7 @@
 		"react-native": "0.85.3",
 		"react-native-easing-gradient": "^1.1.1",
 		"react-native-edge-to-edge": "^1.8.1",
-		"react-native-enriched-markdown": "^0.4.1",
+		"react-native-enriched-markdown": "^1.1.1",
 		"react-native-gesture-handler": "~2.31.1",
 		"react-native-ios-context-menu": "^3.2.1",
 		"react-native-ios-utilities": "^5.2.0",
@@ -120,7 +122,7 @@
 		"react-native-super-grid": "^6.0.1",
 		"react-native-svg": "15.15.4",
 		"react-native-turbo-image": "^1.24.1",
-		"react-native-web": "^0.21.0",
+		"react-native-web": "^0.21.3",
 		"react-native-webview": "13.16.1",
 		"react-native-worklets": "0.8.3",
 		"reanimated-color-picker": "^4.1.1",

@@ -1,20 +1,19 @@
 import { getThumbnailTintColor } from '@stump/client'
 import { cn, Text } from '@stump/components'
 import { ImageRef, InterfaceRoundness } from '@stump/graphql'
-import { useLocaleContext } from '@stump/i18n'
 import { useMemo } from 'react'
 
 import { Link } from '@/context'
 import { useFancyAnimations } from '@/hooks/useFancyAnimations'
 import { usePreferences } from '@/hooks/usePreferences'
 import { useTheme } from '@/hooks/useTheme'
+import { useTranslate } from '@/hooks/useTranslate'
 import { usePaths } from '@/paths'
 import { usePrefetchBooksAfterCursor } from '@/scenes/book'
-import { usePrefetchSeries } from '@/scenes/series'
-import { usePrefetchSeriesBooks } from '@/scenes/series/tabs/books/queries'
 
 import { usePrefetchBook } from '../book'
 import { ThumbnailImage } from '../thumbnail/ThumbnailImage'
+import { usePrefetchSeries, usePrefetchSeriesBooks } from './queries'
 
 type ThumbnailConfig = {
 	/**
@@ -76,7 +75,7 @@ export function StackedSeriesCard({
 	className,
 	oneshotBookId,
 }: Props) {
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 	const { isDarkVariant, getColor: getThemeColor } = useTheme()
 	const {
 		preferences: { thumbnailRatio, thumbnailRoundness },

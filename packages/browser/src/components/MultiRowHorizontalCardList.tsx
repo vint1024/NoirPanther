@@ -1,9 +1,10 @@
 import { Button, cn, Heading, Text, ToolTip } from '@stump/components'
-import { useLocaleContext } from '@stump/i18n'
 import { ChevronLeft, ChevronRight, CircleSlash2 } from 'lucide-react'
 import { forwardRef, ReactNode, useMemo } from 'react'
 import { ScrollerProps, Virtuoso } from 'react-virtuoso'
 import { useMediaMatch } from 'rooks'
+
+import { useTranslate } from '@/hooks/useTranslate'
 
 import { useHorizontalScroll, usePreferences } from '../hooks'
 
@@ -28,7 +29,7 @@ export default function MultiRowHorizontalCardList<T>({
 	cardHeight,
 	rowCount: rowCountProp = 'responsive',
 }: Props<T>) {
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 	const {
 		preferences: { enableHideScrollbar },
 	} = usePreferences()

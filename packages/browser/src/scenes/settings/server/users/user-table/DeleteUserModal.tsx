@@ -1,9 +1,10 @@
 import { useGraphQLMutation, useSDK } from '@stump/client'
 import { Button, CheckBox, Dialog } from '@stump/components'
 import { graphql } from '@stump/graphql'
-import { useLocaleContext } from '@stump/i18n'
 import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useState } from 'react'
+
+import { useTranslate } from '@/hooks/useTranslate'
 
 import { User } from './UserTable'
 
@@ -24,7 +25,7 @@ const LOCALE_NS = 'scenes.settings.server.users.user-table.DeleteUserModal'
 
 export default function DeleteUserModal({ deletingUser, onClose }: Props) {
 	const { sdk } = useSDK()
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 
 	const [hardDelete, setHardDelete] = useState(false)
 

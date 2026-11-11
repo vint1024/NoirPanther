@@ -2,10 +2,10 @@ import { useSuspenseGraphQL } from '@stump/client'
 import { formatBytesSeparate } from '@stump/client'
 import { STAT_COLORS, StatCard, StatCardProps } from '@stump/components'
 import { graphql } from '@stump/graphql'
-import { useLocaleContext } from '@stump/i18n'
 import { Book, HardDrive, Layers, Library } from 'lucide-react'
 
 import { useTheme } from '@/hooks/useTheme'
+import { useTranslate } from '@/hooks/useTranslate'
 
 const query = graphql(`
 	query ServerStats {
@@ -17,7 +17,7 @@ const query = graphql(`
 `)
 
 export default function ServerStats() {
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 	const { data } = useSuspenseGraphQL(query, ['serverStats'])
 	const { isDarkVariant } = useTheme()
 

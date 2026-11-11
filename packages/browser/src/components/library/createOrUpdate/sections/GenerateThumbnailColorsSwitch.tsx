@@ -1,12 +1,14 @@
-import { WideSwitch } from '@stump/components'
-import { useLocaleContext } from '@stump/i18n'
+import { NewCard, RawSwitch } from '@stump/components'
 import { useMemo } from 'react'
 import { useFormContext, useWatch } from 'react-hook-form'
+
+import { useTranslate } from '@/hooks/useTranslate'
 
 import { CreateOrUpdateLibrarySchema } from '../schema'
 
 export default function GenerateThumbnailColorsSwitch() {
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
+
 	const form = useFormContext<CreateOrUpdateLibrarySchema>()
 
 	const [thumbnailsEnabled, processThumbnailColorsEvenWithoutConfig] = useWatch({
@@ -21,12 +23,13 @@ export default function GenerateThumbnailColorsSwitch() {
 	)
 
 	return (
-		<div className="py-4">
-			<WideSwitch
-				label={t('components.library.createOrUpdate.sections.GenerateThumbnailColorsSwitch.label')}
-				description={t(
-					'components.library.createOrUpdate.sections.GenerateThumbnailColorsSwitch.description',
-				)}
+		<NewCard.Row
+			label={t(getKey('label'))}
+			description={t(getKey('description'))}
+			disabled={thumbnailsEnabled}
+			title={thumbnailsEnabled ? t(getKey('requiredWhenGenerationOn')) : undefined}
+		>
+			<RawSwitch
 				checked={enabled}
 				disabled={thumbnailsEnabled}
 				onCheckedChange={() =>
@@ -36,6 +39,9 @@ export default function GenerateThumbnailColorsSwitch() {
 					)
 				}
 			/>
-		</div>
+		</NewCard.Row>
 	)
 }
+
+const getKey = (key: string) =>
+	`createOrUpdateLibraryForm.fields.thumbnailConfig.thumbnailColors.${key}`

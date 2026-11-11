@@ -1,7 +1,8 @@
 import { Card, cx, Divider, IconButton, Tabs, Text, ToolTip } from '@stump/components'
-import { useLocaleContext } from '@stump/i18n'
 import { Asterisk, AtSign } from 'lucide-react'
 import { useRef, useState } from 'react'
+
+import { useTranslate } from '@/hooks/useTranslate'
 
 import MarkdownPreview from './MarkdownPreview'
 
@@ -10,7 +11,7 @@ type Props = {
 	initialContent?: string
 }
 export default function MarkdownEditor({ initialState = 'writing', initialContent }: Props) {
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 	const [writingState, setWritingState] = useState(initialState)
 	const [content, setContent] = useState(initialContent || '')
 

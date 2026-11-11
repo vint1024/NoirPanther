@@ -1,6 +1,6 @@
 import { cn, IconButton, Text, ToolTip } from '@stump/components'
 import { EmailerSendHistoryQuery } from '@stump/graphql'
-import { intlDate, useLocaleContext } from '@stump/i18n'
+import { intlDate } from '@stump/i18n'
 import {
 	createColumnHelper,
 	ExpandedState,
@@ -12,6 +12,7 @@ import { ChevronDown, Copy } from 'lucide-react'
 import { Fragment, useMemo, useState } from 'react'
 
 import { getTableModels, SortIcon } from '@/components/table'
+import { useTranslate } from '@/hooks/useTranslate'
 
 import EmailerSendRecordAttachmentTable from './EmailerSendRecordAttachmentTable'
 
@@ -24,7 +25,7 @@ type Props = {
 }
 
 export default function EmailerSendHistoryTable({ records }: Props) {
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 	const [expanded, setExpanded] = useState<ExpandedState>({})
 
 	const columns = useMemo(

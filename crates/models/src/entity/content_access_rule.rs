@@ -1,7 +1,7 @@
 use sea_orm::{
 	entity::prelude::*,
 	sea_query::{Expr, LikeExpr, Query, SimpleExpr},
-	Condition,
+	Condition, ExprTrait,
 };
 use serde::{Deserialize, Serialize};
 

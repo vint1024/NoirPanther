@@ -1,7 +1,6 @@
 /* eslint-disable react/prop-types */
 import { UseDirectoryListingFile } from '@stump/client'
 import { cn, Text } from '@stump/components'
-import { useLocaleContext } from '@stump/i18n'
 import {
 	createColumnHelper,
 	flexRender,
@@ -17,6 +16,7 @@ import { TableVirtuoso } from 'react-virtuoso'
 import { useWindowSize } from 'rooks'
 
 import { SortIcon } from '@/components/table'
+import { useTranslate } from '@/hooks/useTranslate'
 
 import { useFileExplorerContext } from '../context'
 import FileThumbnail from '../FileThumbnail'
@@ -24,7 +24,7 @@ import FileThumbnail from '../FileThumbnail'
 const columnHelper = createColumnHelper<UseDirectoryListingFile>()
 
 export default function FileTable() {
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 	const { files, onSelect, loadMore } = useFileExplorerContext()
 	const { innerWidth } = useWindowSize()
 

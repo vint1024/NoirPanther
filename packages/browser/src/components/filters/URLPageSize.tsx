@@ -1,11 +1,12 @@
 import { Input, Text } from '@stump/components'
-import { useLocaleContext } from '@stump/i18n'
 import { useCallback, useEffect, useState } from 'react'
+
+import { useTranslate } from '@/hooks/useTranslate'
 
 import { useURLPageParams } from './useFilterScene'
 
 export default function URLPageSize() {
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 	const { pageSize, setPageSize } = useURLPageParams()
 	const [inputPageSize, setInputPageSize] = useState<number | undefined>(pageSize)
 

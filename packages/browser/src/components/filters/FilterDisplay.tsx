@@ -1,6 +1,7 @@
 import { Badge, Card, Text } from '@stump/components'
-import { useLocaleContext } from '@stump/i18n'
 import { useMemo } from 'react'
+
+import { useTranslate } from '@/hooks/useTranslate'
 
 import { useFilterContext } from './context'
 
@@ -32,7 +33,7 @@ const flattenObject = (obj: object, prefix = ''): Record<string, unknown[]> => {
  * A component that displays the current filters in a human-readable format.
  */
 export default function FilterDisplay() {
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 	const { filters } = useFilterContext()
 
 	const filterMapping = useMemo(() => flattenObject(filters || {}), [filters])

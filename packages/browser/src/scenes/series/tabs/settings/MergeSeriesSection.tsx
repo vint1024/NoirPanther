@@ -1,11 +1,12 @@
 import { useGraphQL, useGraphQLMutation, useSDK, useSuspenseGraphQL } from '@stump/client'
 import { Button, Heading, Input, NativeSelect, Text } from '@stump/components'
 import { graphql } from '@stump/graphql'
-import { useLocaleContext } from '@stump/i18n'
 import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useDebouncedValue } from 'rooks'
 import { toast } from 'sonner'
+
+import { useTranslate } from '@/hooks/useTranslate'
 
 /** The merge target picker fetches at most this many matches per search */
 const CANDIDATE_LIMIT = 50
@@ -69,7 +70,7 @@ type Props = {
  */
 export default function MergeSeriesSection({ seriesId }: Props) {
 	const { sdk } = useSDK()
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 	const client = useQueryClient()
 
 	const {

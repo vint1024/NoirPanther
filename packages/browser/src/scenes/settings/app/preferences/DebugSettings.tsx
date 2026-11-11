@@ -1,6 +1,6 @@
 import { NewCard, RawSwitch } from '@stump/components'
-import { useLocaleContext } from '@stump/i18n'
 
+import { useTranslate } from '@/hooks/useTranslate'
 import { useDebugStore } from '@/stores'
 
 const IS_DEVELOPMENT = import.meta.env.DEV
@@ -12,7 +12,7 @@ export default function Container() {
 }
 
 function DebugSettings() {
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 	const store = useDebugStore()
 
 	return (

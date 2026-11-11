@@ -1,4 +1,3 @@
-/* eslint-disable react-compiler/react-compiler */
 import { ComponentPropsWithoutRef, useEffect } from 'react'
 import { useLocation } from 'react-router'
 

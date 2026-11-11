@@ -11,6 +11,12 @@ vi.mock('@stump/client', () => ({
 	useSDK: vi.fn(),
 	useSuspenseGraphQL: vi.fn(),
 }))
+// useTranslate reads the text case from the local preferences store, which needs the real
+// @stump/client; the translations themselves stay real (LocaleProvider below)
+vi.mock('@/stores/user', () => ({
+	useLocalPreferencesStore: (select: (store: { textCase: string }) => unknown) =>
+		select({ textCase: 'titleCase' }),
+}))
 vi.mock('@tanstack/react-query', () => ({
 	useQueryClient: () => ({ invalidateQueries: vi.fn() }),
 }))

@@ -1,7 +1,8 @@
 import { Sheet } from '@stump/components'
 import { Preformatted } from '@stump/components'
-import { useLocaleContext } from '@stump/i18n'
 import { usePrevious } from 'react-use'
+
+import { useTranslate } from '@/hooks/useTranslate'
 
 import { User } from './UserTable'
 
@@ -15,7 +16,7 @@ type Props = {
 export default function InspectUserSlideOver({ user, onClose }: Props) {
 	const previousUser = usePrevious(user)
 
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 	const displayedUser = user || previousUser
 
 	return (

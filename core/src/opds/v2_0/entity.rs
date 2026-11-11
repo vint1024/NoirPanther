@@ -10,8 +10,8 @@ use models::{
 	shared::analysis::MediaAnalysisData,
 };
 use sea_orm::{
-	entity::prelude::*, sea_query::Expr, Condition, DbBackend, FromQueryResult, JoinType,
-	QuerySelect,
+	entity::prelude::*, sea_query::Expr, Condition, DbBackend, ExprTrait,
+	FromQueryResult, JoinType, QuerySelect,
 };
 
 #[derive(Clone, Debug)]

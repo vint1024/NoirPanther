@@ -1,10 +1,10 @@
 import { useGraphQLMutation } from '@stump/client'
-import { Button, DropdownMenu, Label, Text } from '@stump/components'
+import { Button, DropdownMenu, NewCard } from '@stump/components'
 import { graphql } from '@stump/graphql'
-import { useLocaleContext } from '@stump/i18n'
 import { AlertTriangle, ChevronDown, ImagePlus } from 'lucide-react'
 import { useCallback } from 'react'
 
+import { useTranslate } from '@/hooks/useTranslate'
 import { useLibraryContext } from '@/scenes/library/context'
 
 const mutation = graphql(`
@@ -14,9 +14,8 @@ const mutation = graphql(`
 `)
 
 export default function RegenerateThumbnails() {
-	const { t } = useLocaleContext()
 	const { library } = useLibraryContext()
-
+	const { t } = useTranslate()
 	const { mutate } = useGraphQLMutation(mutation)
 
 	const regenerate = useCallback(
@@ -27,21 +26,15 @@ export default function RegenerateThumbnails() {
 	const iconStyle = 'mr-2 h-4 w-4'
 
 	return (
-		<div className="gap-4 flex flex-col">
-			<div>
-				<Label>
-					{t('scenes.library.tabs.settings.options.thumbnails.RegenerateThumbnails.label')}
-				</Label>
-				<Text size="sm" variant="muted">
-					{t('scenes.library.tabs.settings.options.thumbnails.RegenerateThumbnails.description')}
-				</Text>
-			</div>
-
+		<NewCard.Row
+			label={t('thumbnailManagement.regenerateThumbnails.label')}
+			description={t('thumbnailManagement.regenerateThumbnails.description')}
+		>
 			<div>
 				<DropdownMenu
 					trigger={
 						<Button variant="outline">
-							{t('scenes.library.tabs.settings.options.thumbnails.RegenerateThumbnails.button')}
+							{t('thumbnailManagement.generate')}
 							<ChevronDown className="ml-2 h-4 w-4" />
 						</Button>
 					}
@@ -49,17 +42,13 @@ export default function RegenerateThumbnails() {
 						{
 							items: [
 								{
-									label: t(
-										'scenes.library.tabs.settings.options.thumbnails.RegenerateThumbnails.createMissingOnly',
-									),
+									label: t('thumbnailManagement.missingOnly'),
 									leftIcon: <ImagePlus className={iconStyle} />,
 									onClick: () => regenerate(false),
 								},
 								{
-									label: t(
-										'scenes.library.tabs.settings.options.thumbnails.RegenerateThumbnails.forceRecreateAll',
-									),
-									isDestructive: true,
+									label: t('thumbnailManagement.everything'),
+									variant: 'destructive',
 									leftIcon: <AlertTriangle className={iconStyle} />,
 									onClick: () => regenerate(true),
 								},
@@ -69,6 +58,6 @@ export default function RegenerateThumbnails() {
 					align="start"
 				/>
 			</div>
-		</div>
+		</NewCard.Row>
 	)
 }

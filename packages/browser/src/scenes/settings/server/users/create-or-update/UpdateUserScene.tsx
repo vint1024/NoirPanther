@@ -1,14 +1,12 @@
 import { useSDK, useSuspenseGraphQL } from '@stump/client'
 import { graphql, UserPermission } from '@stump/graphql'
-import { useLocaleContext } from '@stump/i18n'
-import { useEffect, useMemo } from 'react'
-import { Suspense } from 'react'
+import { Suspense, useEffect, useMemo } from 'react'
 import { Helmet } from 'react-helmet'
 import { useNavigate, useParams } from 'react-router'
 
-import { ContentContainer } from '@/components/container'
 import { SceneContainer } from '@/components/container'
 import { useAppContext } from '@/context'
+import { useTranslate } from '@/hooks/useTranslate'
 import { usePaths } from '@/paths'
 
 import ContentAccessRulesSection from './ContentAccessRulesSection'
@@ -44,7 +42,7 @@ export default function UpdateUserScene() {
 	const navigate = useNavigate()
 
 	const { id } = useParams<{ id: string }>()
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 	const { sdk } = useSDK()
 	const { checkPermission } = useAppContext()
 
@@ -79,19 +77,19 @@ export default function UpdateUserScene() {
 	}
 
 	return (
-		<SceneContainer className="-mt-4">
+		<SceneContainer variant="settings">
 			<Helmet>
 				<title>NoirPanther | {t('settingsScene.server/users.updateUser.helmet')}</title>
 			</Helmet>
 
-			<ContentContainer>
-				{user && <CreateOrUpdateUserForm user={user} existingUsernames={existingUsernames} />}
-				{user && (
-					<Suspense>
-						<ContentAccessRulesSection userId={user.id} />
-					</Suspense>
-				)}
-			</ContentContainer>
+			{user && <CreateOrUpdateUserForm user={user} existingUsernames={existingUsernames} />}
+
+			{/* NoirPanther (A3): per-user content access rules (tag / genre / publisher) */}
+			{user && (
+				<Suspense>
+					<ContentAccessRulesSection userId={user.id} />
+				</Suspense>
+			)}
 		</SceneContainer>
 	)
 }

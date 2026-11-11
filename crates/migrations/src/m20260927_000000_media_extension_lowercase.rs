@@ -13,7 +13,7 @@ pub struct Migration;
 impl MigrationTrait for Migration {
 	async fn up(&self, manager: &SchemaManager) -> Result<(), DbErr> {
 		let conn = manager.get_connection();
-		conn.execute(Statement::from_string(
+		conn.execute_raw(Statement::from_string(
 			conn.get_database_backend(),
 			"UPDATE media SET extension = LOWER(extension) WHERE extension <> LOWER(extension)",
 		))

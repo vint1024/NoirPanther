@@ -1,6 +1,7 @@
 import { cn } from '@stump/components'
-import { useLocaleContext } from '@stump/i18n'
 import { Lock, LockOpen } from 'lucide-react'
+
+import { useTranslate } from '@/hooks/useTranslate'
 
 import { BINDING_TO_METADATA_FIELD } from '../../fieldDefs'
 import { useMetadataEditorContext } from '../context'
@@ -10,7 +11,7 @@ type Props = {
 }
 
 export default function LockFieldButton({ binding }: Props) {
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 	const { lockedFields, onToggleLock } = useMetadataEditorContext()
 
 	const metadataField = BINDING_TO_METADATA_FIELD[binding]

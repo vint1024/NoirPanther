@@ -1,10 +1,10 @@
 import { Button, Sheet } from '@stump/components'
-import { BookCardFragment } from '@stump/graphql'
-import { useLocaleContext } from '@stump/i18n'
 import { Search } from 'lucide-react'
 import { useState } from 'react'
 
-import BookSearch from './BookSearch'
+import { useTranslate } from '@/hooks/useTranslate'
+
+import BookSearch, { type BookSearchSelection } from './BookSearch'
 
 type SheetProps = {
 	trigger?: React.ReactNode
@@ -13,12 +13,12 @@ type SheetProps = {
 }
 
 type Props = {
-	onBookSelect: (book: BookCardFragment) => void
+	onBookSelect: (book: BookSearchSelection) => void
 	sheetProps?: SheetProps
 }
 
 export default function BookSearchOverlay({ onBookSelect, sheetProps }: Props) {
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 	const [isOpen, setIsOpen] = useState(false)
 
 	const renderTrigger = () => {
@@ -34,7 +34,7 @@ export default function BookSearchOverlay({ onBookSelect, sheetProps }: Props) {
 		)
 	}
 
-	const handleSelectBook = (book: BookCardFragment) => {
+	const handleSelectBook = (book: BookSearchSelection) => {
 		onBookSelect(book)
 		setIsOpen(false)
 	}
@@ -45,7 +45,7 @@ export default function BookSearchOverlay({ onBookSelect, sheetProps }: Props) {
 			onClose={() => setIsOpen(false)}
 			onOpen={() => setIsOpen(true)}
 			title={t('components.book.BookSearchOverlay.searchForBook')}
-			description={sheetProps?.prompt || t('components.book.BookSearchOverlay.description')}
+			description={sheetProps?.prompt || 'You can use the search bar below to find a book'}
 			trigger={renderTrigger()}
 			size="xl"
 		>

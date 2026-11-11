@@ -29,15 +29,18 @@ pub const UNICODE_LOWER_FN: &str = "ulower";
 /// on every pooled connection. `url` is a regular sqlx URL, e.g.
 /// `sqlite://path/stump.db?mode=rwc` or `sqlite::memory:`
 pub async fn connect_sqlite(url: &str) -> Result<DatabaseConnection, DbErr> {
-	let options = SqliteConnectOptions::from_str(url)
-		.map_err(|error| DbErr::Conn(RuntimeErr::SqlxError(error)))?;
+	let options = SqliteConnectOptions::from_str(url).map_err(|error| {
+		DbErr::Conn(RuntimeErr::SqlxError(std::sync::Arc::new(error)))
+	})?;
 	let pool = SqlitePoolOptions::new()
 		.after_connect(|conn, _meta| {
 			Box::pin(async move { register_unicode_functions(conn).await })
 		})
 		.connect_with(options)
 		.await
-		.map_err(|error| DbErr::Conn(RuntimeErr::SqlxError(error)))?;
+		.map_err(|error| {
+			DbErr::Conn(RuntimeErr::SqlxError(std::sync::Arc::new(error)))
+		})?;
 	Ok(SqlxSqliteConnector::from_sqlx_sqlite_pool(pool))
 }
 
@@ -130,7 +133,7 @@ mod tests {
 		tokio_test::block_on(async {
 			let conn = connect_sqlite("sqlite::memory:").await.expect("connect");
 			let row = conn
-				.query_one(Statement::from_string(
+				.query_one_raw(Statement::from_string(
 					sea_orm::DatabaseBackend::Sqlite,
 					"SELECT ulower('ЭкСмО AbC') AS v, ulower(NULL) AS n".to_string(),
 				))

@@ -1,11 +1,12 @@
-import { useLocaleContext } from '@stump/i18n'
 import { useDebounce } from 'rooks'
+
+import { useTranslate } from '@/hooks/useTranslate'
 
 type Props = {
 	onChange: (value: string) => void
 }
 export default function TableSearchInput({ onChange }: Props) {
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 	const handleChange = useDebounce(onChange, 750)
 
 	return (

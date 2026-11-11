@@ -1,12 +1,13 @@
 import { Heading, Text } from '@stump/components'
-import { useLocaleContext } from '@stump/i18n'
 import { Suspense } from 'react'
+
+import { useTranslate } from '@/hooks/useTranslate'
 
 import ClearLoginActivityConfirmation from './ClearActivityConfirmation'
 import LoginActivityTable from './LoginActivityTable'
 
 export default function LoginActivitySection() {
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 
 	return (
 		<div data-testid="login-activity-section" className="gap-y-4 flex flex-col">

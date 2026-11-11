@@ -9,11 +9,12 @@ import {
 	Text,
 } from '@stump/components'
 import { graphql, LibraryMissingEntitiesQuery } from '@stump/graphql'
-import { useLocaleContext } from '@stump/i18n'
 import { useQueryClient } from '@tanstack/react-query'
 import { Info } from 'lucide-react'
 import { Suspense, useEffect, useState } from 'react'
 import { toast } from 'sonner'
+
+import { useTranslate } from '@/hooks/useTranslate'
 
 import { useLibraryManagement } from '../../context'
 import MisisngEntitiesTable from './MissingEntitiesTable'
@@ -32,7 +33,7 @@ export default function CleanLibrary() {
 	const {
 		library: { id },
 	} = useLibraryManagement()
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 	const { mutateAsync: cleanLibrary, isPending } = useGraphQLMutation(mutation)
 
 	const [showConfirmation, setShowConfirmation] = useState(false)
@@ -65,7 +66,10 @@ export default function CleanLibrary() {
 					} else if (result.deletedMediaCount === 0 && result.deletedSeriesCount === 0) {
 						return t(getKey('confirmation.nothingToDelete'))
 					} else {
-						return `Cleaned ${result.deletedMediaCount} media and ${result.deletedSeriesCount} series`
+						return t(getKey('confirmation.success'), {
+							media: result.deletedMediaCount,
+							series: result.deletedSeriesCount,
+						})
 					}
 				},
 				error: (error) => {

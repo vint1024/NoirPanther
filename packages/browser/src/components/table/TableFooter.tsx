@@ -1,6 +1,7 @@
 import { NativeSelect, Text } from '@stump/components'
-import { useLocaleContext } from '@stump/i18n'
 import { PaginationState } from '@tanstack/react-table'
+
+import { useTranslate } from '@/hooks/useTranslate'
 
 import TablePagination from './Pagination'
 
@@ -12,7 +13,7 @@ type Props = {
 }
 
 export default function TableFooter({ pagination, setPagination, pageCount, dataCount }: Props) {
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 	const firstIndex = pagination.pageIndex * pagination.pageSize + 1
 	const lastIndex = Math.min(firstIndex + pagination.pageSize - 1, dataCount)
 

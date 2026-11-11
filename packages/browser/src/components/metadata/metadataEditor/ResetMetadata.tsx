@@ -8,9 +8,10 @@ import {
 	RadioGroup,
 } from '@stump/components'
 import { MetadataResetImpact } from '@stump/graphql'
-import { useLocaleContext } from '@stump/i18n'
 import { AlertTriangle } from 'lucide-react'
 import { useState } from 'react'
+
+import { useTranslate } from '@/hooks/useTranslate'
 
 type Props = {
 	onConfirmReset: (impact: MetadataResetImpact) => void
@@ -18,7 +19,7 @@ type Props = {
 }
 
 export default function ResetMetadata({ onConfirmReset, isDisabled }: Props) {
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 	const [showConfirmation, setShowConfirmation] = useState(false)
 
 	const [impact, setImpact] = useState<MetadataResetImpact>(MetadataResetImpact.Series)
@@ -46,7 +47,7 @@ export default function ResetMetadata({ onConfirmReset, isDisabled }: Props) {
 					setShowConfirmation(false)
 				}}
 				onClose={() => setShowConfirmation(false)}
-				size="md"
+				size="lg"
 			>
 				<RadioGroup
 					value={impact}

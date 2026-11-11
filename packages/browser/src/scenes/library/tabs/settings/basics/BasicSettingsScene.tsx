@@ -2,7 +2,6 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useSDK, useSuspenseGraphQL } from '@stump/client'
 import { Button, Form } from '@stump/components'
 import { graphql, UserPermission } from '@stump/graphql'
-import { useLocaleContext } from '@stump/i18n'
 import { useCallback, useMemo, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 
@@ -16,6 +15,7 @@ import {
 } from '@/components/library/createOrUpdate'
 import { BasicLibraryInformation } from '@/components/library/createOrUpdate/sections'
 import { useAppContext } from '@/context'
+import { useTranslate } from '@/hooks/useTranslate'
 
 import { useLibraryManagement } from '../context'
 
@@ -32,7 +32,7 @@ const query = graphql(`
 `)
 
 export default function BasicSettingsScene() {
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 	const { library, patch } = useLibraryManagement()
 	const { sdk } = useSDK()
 	const {

@@ -1,6 +1,5 @@
-import { useLocaleContext } from '@stump/i18n'
-
 import GenericEmptyState from '@/components/GenericEmptyState'
+import { useTranslate } from '@/hooks/useTranslate'
 
 import { useFileExplorerContext } from './context'
 import { FileGrid } from './grid'
@@ -10,7 +9,7 @@ import { FileTable } from './table'
 // This is not optimal, and should be refactored to issue one query and match on the client
 
 export default function FileExplorer() {
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 	const { files, layout } = useFileExplorerContext()
 
 	if (!files.length) {

@@ -1,9 +1,9 @@
 import { useDirectoryListing, UseDirectoryListingFile, useSDK } from '@stump/client'
-import { useLocaleContext } from '@stump/i18n'
 import { useCallback, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { toast } from 'sonner'
 
+import { useTranslate } from '@/hooks/useTranslate'
 import { usePaths } from '@/paths'
 
 import { ExplorerContext, ExplorerLayout, IExplorerContext } from './context'
@@ -17,7 +17,7 @@ type Props = Pick<IExplorerContext, 'libraryID' | 'rootPath' | 'uploadConfig'>
 // TODO: refactor to match other explore scenes, e.g. sticky header + fixed footer + window scrolling
 
 export default function FileExplorerProvider({ rootPath, ...ctx }: Props) {
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 	const paths = usePaths()
 	const navigate = useNavigate()
 	const { sdk } = useSDK()

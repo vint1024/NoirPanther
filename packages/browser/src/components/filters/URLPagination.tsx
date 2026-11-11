@@ -1,7 +1,8 @@
 import { IconButton, Input, Text, ToolTip } from '@stump/components'
-import { useLocaleContext } from '@stump/i18n'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
+
+import { useTranslate } from '@/hooks/useTranslate'
 
 type Props = {
 	pages: number
@@ -11,7 +12,7 @@ type Props = {
 }
 
 export default function URLPagination({ pages, currentPage, onChangePage, onPrefetchPage }: Props) {
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 	const [inputPage, setInputPage] = useState<number | undefined>(currentPage)
 
 	const handleNextPage = useCallback(() => {
@@ -78,10 +79,10 @@ export default function URLPagination({ pages, currentPage, onChangePage, onPref
 					min={1}
 				/>
 				<Text size="sm" variant="muted" className="inline-flex shrink-0">
-					{t('components.filters.URLPagination.ofPages', { pages })}
+					of {pages}
 				</Text>
 			</form>
-			<div className="space-x-1 flex items-center">
+			<div className="gap-x-1 flex items-center">
 				<ToolTip content={t('components.filters.URLPagination.previousPage')} size="sm" align="end">
 					<IconButton
 						size="xs"

@@ -1,10 +1,11 @@
 import { useGraphQLMutation, useSDK, useSuspenseGraphQL } from '@stump/client'
 import { Button, Heading, Text } from '@stump/components'
 import { graphql } from '@stump/graphql'
-import { useLocaleContext } from '@stump/i18n'
 import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useState } from 'react'
 import { toast } from 'sonner'
+
+import { useTranslate } from '@/hooks/useTranslate'
 
 import ContentAccessRulesEditor, { EditableRule } from './ContentAccessRulesEditor'
 
@@ -44,7 +45,7 @@ type Props = {
  */
 export default function ContentAccessRulesSection({ userId }: Props) {
 	const { sdk } = useSDK()
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 	const client = useQueryClient()
 
 	const {

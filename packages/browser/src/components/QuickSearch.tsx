@@ -1,9 +1,9 @@
 import { cn } from '@stump/components'
-import { useLocaleContext } from '@stump/i18n'
 import { SearchIcon } from 'lucide-react'
 import { FormEvent, useCallback, useState } from 'react'
 import { useNavigate } from 'react-router'
 
+import { useTranslate } from '@/hooks/useTranslate'
 import { usePaths } from '@/paths'
 
 type Props = {
@@ -19,7 +19,7 @@ type Props = {
  * looks native next to it.
  */
 export default function QuickSearch({ onSubmitted, className, autoFocus }: Props) {
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 	const navigate = useNavigate()
 	const paths = usePaths()
 	const [value, setValue] = useState('')

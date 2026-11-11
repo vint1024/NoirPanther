@@ -2,12 +2,12 @@ import { getThumbnailTintColor } from '@stump/client'
 import { formatBytes } from '@stump/client'
 import { cn, ProgressBar, Text } from '@stump/components'
 import { FragmentType, graphql, useFragment } from '@stump/graphql'
-import { useLocaleContext } from '@stump/i18n'
 import { memo, useCallback, useMemo } from 'react'
 
 import { Link } from '@/context'
 import { usePreferences } from '@/hooks/usePreferences'
 import { useTheme } from '@/hooks/useTheme'
+import { useTranslate } from '@/hooks/useTranslate'
 import { usePaths } from '@/paths'
 import { usePrefetchBooksAfterCursor } from '@/scenes/book/BooksAfterCursor'
 import { isEbookExtension, isEbookReadProgress, readProgressPercent } from '@/utils/readingProgress'
@@ -68,7 +68,7 @@ const BookCard = memo(function BookCard({
 	onSelect,
 	fullWidth = true,
 }: Props) {
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 	const data = useFragment(BookCardFragment, fragment)
 	const paths = usePaths()
 

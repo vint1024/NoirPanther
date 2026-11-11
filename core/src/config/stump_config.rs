@@ -182,27 +182,6 @@ pub struct StumpConfig {
 	pub trust_proxy_headers: bool,
 }
 
-/// Schematic reports an unknown or invalid setting in the error's source chain; the top-level
-/// message only names the file. Upgrades are where this bites (Stump 0.1.8 removed `profile`,
-/// which every older config carries), so spell out the offending setting and what to do.
-fn explain_config_error(
-	path: &Path,
-	error: &(dyn std::error::Error + 'static),
-) -> String {
-	let mut details = vec![error.to_string()];
-	let mut source = error.source();
-	while let Some(inner) = source {
-		details.push(inner.to_string());
-		source = inner.source();
-	}
-	format!(
-		"{} — fix {}: remove or correct the setting it names (settings dropped by a newer \
-		 Stump release must be deleted from the file; the server rewrites it on the next start)",
-		details.join(": "),
-		path.display()
-	)
-}
-
 impl StumpConfig {
 	/// Load the config with the following precedence:
 	/// env vars > Stump.toml > defaults
@@ -213,19 +192,13 @@ impl StumpConfig {
 		let config_dir_snippet = format!("config_dir = {:?}", config_dir);
 
 		let mut loader = ConfigLoader::<StumpConfig>::new();
-		loader
-			.code(config_dir_snippet, "base.toml")
-			.map_err(|e| CoreError::InitializationError(e.to_string()))?;
+		loader.code(config_dir_snippet, "base.toml")?;
 
 		if toml_path.exists() {
-			loader.file(toml_path.clone()).map_err(|e| {
-				CoreError::InitializationError(explain_config_error(&toml_path, &e))
-			})?;
+			loader.file(toml_path)?;
 		}
 
-		let result = loader.load().map_err(|e| {
-			CoreError::InitializationError(explain_config_error(&toml_path, &e))
-		})?;
+		let result = loader.load()?;
 
 		let config = result.config;
 
@@ -238,6 +211,7 @@ impl StumpConfig {
 			config_dir: get_default_config_dir(),
 			enable_koreader_sync: true,
 			enable_kobo_sync: true,
+			enable_upload: true,
 			..Default::default()
 		}
 	}
@@ -417,6 +391,44 @@ allowed_origins = ["http://localhost:3000"]
 					assert_eq!(config.port, 4242);
 					assert_eq!(config.verbosity, 3); // toml value
 				});
+			},
+		);
+	}
+
+	#[test]
+	fn test_invalid_toml_reports_field_level_error() {
+		temp_env::with_vars(
+			[
+				("STUMP_PORT", None::<&str>),
+				("STUMP_VERBOSITY", None::<&str>),
+				("STUMP_ENABLE_PLAYGROUND", None::<&str>),
+				("STUMP_ALLOWED_ORIGINS", None::<&str>),
+				("STUMP_PASSWORD_HASH_COST", None::<&str>),
+			],
+			|| {
+				let dir = tempfile::tempdir().expect("should create temp dir");
+				let config_dir = dir.path().to_path_buf();
+
+				std::fs::write(
+					config_dir.join("Stump.toml"),
+					"port = \"not a number\"\n",
+				)
+				.expect("should write toml");
+
+				let error = StumpConfig::load(config_dir)
+					.expect_err("config with invalid port should fail to load");
+
+				let message = error.to_string();
+				// there is a lot of ansi in the message so not asserting full msgs
+				assert!(
+					message.contains("port"),
+					"should have complained about port, got: {message}"
+				);
+				assert!(
+					message
+						.contains("invalid type: string \"not a number\", expected u16"),
+					"should have complained about port being a string, got: {message}"
+				);
 			},
 		);
 	}

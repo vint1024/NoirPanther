@@ -1,5 +1,3 @@
-use std::path::PathBuf;
-
 use models::{
 	entity::{content_access_rule, media, media_metadata},
 	shared::enums::{ContentRuleDimension, ContentRuleMode, UserPermission},
@@ -34,8 +32,8 @@ async fn setup_epub_book(app: &TestApp, id: &str) -> media::Model {
 	.await;
 	let book = books.into_iter().next().expect("one book");
 
-	let fixture = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-		.join("../../core/integration-tests/data/book.epub")
+	let fixture = tests::fixtures::test_data_dir()
+		.join("book.epub")
 		.canonicalize()
 		.expect("book.epub fixture");
 

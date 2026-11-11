@@ -1,9 +1,10 @@
 import { Button, cn, Command, Popover } from '@stump/components'
-import { useLocaleContext } from '@stump/i18n'
 import { ChevronsUpDown } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useFieldArray, useFormContext, useWatch } from 'react-hook-form'
 import { match } from 'ts-pattern'
+
+import { useTranslate } from '@/hooks/useTranslate'
 
 import {
 	ConceptualOperation,
@@ -26,7 +27,7 @@ type Props = {
 type FieldDef = SmartListFormSchema['filters']['groups'][number]['filters'][number]
 
 export default function OperatorSelect({ idx }: Props) {
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 	const { groupIdx } = useFilterGroupContext()
 
 	const form = useFormContext<SmartListFormSchema>()

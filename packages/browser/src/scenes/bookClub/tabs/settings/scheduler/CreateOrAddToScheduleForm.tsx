@@ -1,9 +1,10 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Form, Input } from '@stump/components'
-import { useLocaleContext } from '@stump/i18n'
 import { useCallback } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { z } from 'zod'
+
+import { useTranslate } from '@/hooks/useTranslate'
 
 import AddBookCard from './AddBookCard'
 
@@ -34,7 +35,7 @@ export const defaultBook = {
 } as BookSchema
 
 export default function CreateOrAddToScheduleForm() {
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 
 	const form = useForm<Schema>({
 		defaultValues: {

@@ -35,8 +35,8 @@ async fn setup_epub(app: &TestApp) -> (media::Model, PathBuf) {
 	let book = books.into_iter().next().expect("one book");
 
 	// a copy of the fixture, so the test never writes into the repository's own file
-	let fixture = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-		.join("../../core/integration-tests/data/book.epub")
+	let fixture = tests::fixtures::test_data_dir()
+		.join("book.epub")
 		.canonicalize()
 		.expect("book.epub fixture");
 	let target = std::env::temp_dir().join(format!(

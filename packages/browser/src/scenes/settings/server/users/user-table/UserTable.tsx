@@ -1,7 +1,7 @@
 import { useGraphQL, useSDK } from '@stump/client'
 import { Badge, Card, Text, ToolTip } from '@stump/components'
 import { graphql, UserTableQuery } from '@stump/graphql'
-import { intlDate, useLocaleContext } from '@stump/i18n'
+import { intlDate } from '@stump/i18n'
 import { Api } from '@stump/sdk'
 import { QueryClient } from '@tanstack/react-query'
 import { ColumnDef, createColumnHelper, PaginationState } from '@tanstack/react-table'
@@ -9,6 +9,7 @@ import { HelpCircle } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
 import Table from '@/components/table/Table'
+import { useTranslate } from '@/hooks/useTranslate'
 
 import DeleteUserModal from './DeleteUserModal'
 import InspectUserSlideOver from './InspectUserSlideOver'
@@ -67,7 +68,7 @@ export const prefetchUsersTable = async (sdk: Api, client: QueryClient) =>
 export type User = NonNullable<NonNullable<UserTableQuery>['users']>['nodes'][number]
 
 export default function UserTable() {
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 
 	const [pagination, setPagination] = useState<PaginationState>({
 		pageIndex: 0,

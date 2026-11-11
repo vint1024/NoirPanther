@@ -1,10 +1,11 @@
 import { useGraphQLMutation, useSDK } from '@stump/client'
 import { ConfirmationModal } from '@stump/components'
 import { EmailDevicesTableQuery, graphql } from '@stump/graphql'
-import { useLocaleContext } from '@stump/i18n'
 import { useQueryClient } from '@tanstack/react-query'
 import { useCallback } from 'react'
 import { toast } from 'sonner'
+
+import { useTranslate } from '@/hooks/useTranslate'
 
 const mutation = graphql(`
 	mutation DeleteDeviceConfirmationDeleteEmailDevice($id: Int!) {
@@ -22,7 +23,7 @@ type Props = {
 }
 
 export default function DeleteDeviceConfirmation({ device, onClose }: Props) {
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 	const { sdk } = useSDK()
 
 	const client = useQueryClient()

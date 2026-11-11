@@ -1,9 +1,10 @@
 import { useSDK, useSuspenseGraphQL } from '@stump/client'
 import { Button, ComboBox, NativeSelect } from '@stump/components'
 import { ContentRuleDimension, ContentRuleMode, graphql } from '@stump/graphql'
-import { useLocaleContext } from '@stump/i18n'
 import { Plus, X } from 'lucide-react'
 import { useCallback, useMemo } from 'react'
+
+import { useTranslate } from '@/hooks/useTranslate'
 
 const optionsQuery = graphql(`
 	query ContentAccessRulesEditorOptions {
@@ -40,7 +41,7 @@ type Props = {
  */
 export default function ContentAccessRulesEditor({ rules, onChange }: Props) {
 	const { sdk } = useSDK()
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 
 	const {
 		data: { tags, mediaMetadataOverview },

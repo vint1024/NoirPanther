@@ -1,30 +1,22 @@
 import { useGraphQLMutation, useSDK, useSuspenseGraphQL } from '@stump/client'
-import {
-	Alert,
-	AlertDescription,
-	Button,
-	ConfirmationModal,
-	Heading,
-	Text,
-} from '@stump/components'
+import { Button, ConfirmationModal } from '@stump/components'
 import { graphql, MetadataResetImpact, UserPermission } from '@stump/graphql'
-import { useLocaleContext } from '@stump/i18n'
 import { useQueryClient } from '@tanstack/react-query'
-import { Construction } from 'lucide-react'
 import { Suspense, useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { toast } from 'sonner'
 
 import { SceneContainer } from '@/components/container'
 import { ResetMetadata } from '@/components/metadata/metadataEditor'
+import { useSeriesContext } from '@/components/series/context'
 import { SeriesMetadataEditor } from '@/components/series/metadata'
+import SeriesTagEditor from '@/components/series/SeriesTagEditor'
+import { SettingsSection } from '@/components/sharedLayout'
 import { useAppContext } from '@/context'
+import { useTranslate } from '@/hooks/useTranslate'
 import { usePaths } from '@/paths'
 
-import { useSeriesContext } from '../../context'
 import MergeSeriesSection from './MergeSeriesSection'
-import SeriesTagEditor from './SeriesTagEditor'
-import SeriesThumbnailSelector from './SeriesThumbnailSelector'
 
 const query = graphql(`
 	query SeriesSettingsScene($id: ID!) {
@@ -33,7 +25,6 @@ const query = graphql(`
 			library {
 				id
 			}
-			...SeriesThumbnailSelector
 			tags {
 				id
 				name
@@ -45,12 +36,6 @@ const query = graphql(`
 	}
 `)
 
-const analyzeMutation = graphql(`
-	mutation SeriesSettingsSceneAnalyze($id: ID!) {
-		analyzeSeries(id: $id)
-	}
-`)
-
 const resetMetadataMutation = graphql(`
 	mutation SeriesSettingsSceneResetMetadata($id: ID!, $impact: MetadataResetImpact!) {
 		resetSeriesMetadata(id: $id, impact: $impact) {
@@ -59,6 +44,7 @@ const resetMetadataMutation = graphql(`
 	}
 `)
 
+// NoirPanther (B10): deleting a series from its settings
 const deleteSeriesMutation = graphql(`
 	mutation SeriesSettingsSceneDeleteSeries($id: ID!) {
 		deleteSeries(id: $id)
@@ -66,7 +52,7 @@ const deleteSeriesMutation = graphql(`
 `)
 
 export default function SeriesSettingsScene() {
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 	const { sdk } = useSDK()
 	const { series } = useSeriesContext()
 	const { checkPermission } = useAppContext()
@@ -79,7 +65,6 @@ export default function SeriesSettingsScene() {
 		id: series.id ?? '',
 	})
 
-	const { data, mutate: analyze, isPending } = useGraphQLMutation(analyzeMutation)
 	const { mutate: resetMetadata } = useGraphQLMutation(resetMetadataMutation)
 
 	const client = useQueryClient()
@@ -99,7 +84,6 @@ export default function SeriesSettingsScene() {
 		},
 	})
 
-	const handleAnalyze = useCallback(() => analyze({ id: series.id }), [analyze, series.id])
 	const handleResetMetadata = useCallback(
 		(impact: MetadataResetImpact) => resetMetadata({ id: series.id, impact }),
 		[resetMetadata, series.id],
@@ -116,104 +100,59 @@ export default function SeriesSettingsScene() {
 	}
 
 	return (
-		<SceneContainer>
-			<div className="gap-y-6 flex flex-col items-start text-left">
-				<Alert variant="warning">
-					<Construction />
-					<AlertDescription>{t('seriesSettingsScene.developmentAlert')}</AlertDescription>
-				</Alert>
+		<SceneContainer variant="settings" className="max-w-[unset]">
+			{checkPermission(UserPermission.EditMetadata) && (
+				<Suspense>
+					<SeriesTagEditor seriesId={seriesById.id} tags={seriesById.tags} />
+				</Suspense>
+			)}
 
-				<div className="gap-y-2 flex flex-col">
-					<div>
-						<Heading size="sm">{t('seriesSettingsScene.analysis.heading')}</Heading>
-						<Text size="sm" variant="muted">
-							{t('seriesSettingsScene.analysis.description')}
-						</Text>
-					</div>
+			<SettingsSection
+				title={t('seriesSettingsScene.metadata.heading')}
+				description={t('seriesSettingsScene.metadata.description')}
+				actions={
+					checkPermission(UserPermission.EditMetadata) && (
+						<ResetMetadata onConfirmReset={handleResetMetadata} />
+					)
+				}
+			>
+				<SeriesMetadataEditor seriesId={seriesById.id} data={seriesById.metadata} />
+			</SettingsSection>
 
-					<div>
+			{checkPermission(UserPermission.ManageLibrary) && (
+				<Suspense>
+					<MergeSeriesSection seriesId={seriesById.id} />
+				</Suspense>
+			)}
+
+			{checkPermission(UserPermission.ManageLibrary) && (
+				<SettingsSection
+					title={t('seriesSettingsScene.delete.heading')}
+					description={t('seriesSettingsScene.delete.description')}
+				>
+					<div className="flex">
 						<Button
-							title={
-								data
-									? t('seriesSettingsScene.analysis.inProgress')
-									: t('seriesSettingsScene.analysis.buttonTitle')
-							}
-							onClick={handleAnalyze}
-							disabled={!!data || isPending}
+							type="button"
+							variant="destructive"
+							disabled={isDeleting}
+							onClick={() => setShowDeleteConfirm(true)}
 						>
-							{t('seriesSettingsScene.analysis.button')}
+							{t('seriesSettingsScene.delete.button')}
 						</Button>
 					</div>
-				</div>
-
-				{checkPermission(UserPermission.EditMetadata) && (
-					<Suspense>
-						<SeriesTagEditor seriesId={seriesById.id} tags={seriesById.tags} />
-					</Suspense>
-				)}
-
-				<div className="gap-y-2 flex flex-col">
-					<div>
-						<Heading size="sm">{t('seriesSettingsScene.thumbnail.heading')}</Heading>
-						<Text size="sm" variant="muted">
-							{t('seriesSettingsScene.thumbnail.description')}
-						</Text>
-					</div>
-
-					<SeriesThumbnailSelector fragment={seriesById} />
-				</div>
-
-				<div className="gap-y-2 flex w-full flex-col">
-					<div className="flex items-end justify-between">
-						<div>
-							<Heading size="sm">{t('seriesSettingsScene.metadata.heading')}</Heading>
-							<Text variant="muted">{t('seriesSettingsScene.metadata.description')}</Text>
-						</div>
-						{checkPermission(UserPermission.EditMetadata) && (
-							<ResetMetadata onConfirmReset={handleResetMetadata} />
-						)}
-					</div>
-					<SeriesMetadataEditor seriesId={seriesById.id} data={seriesById.metadata} />
-				</div>
-
-				{checkPermission(UserPermission.ManageLibrary) && (
-					<Suspense>
-						<MergeSeriesSection seriesId={seriesById.id} />
-					</Suspense>
-				)}
-
-				{checkPermission(UserPermission.ManageLibrary) && (
-					<div className="gap-y-2 flex w-full flex-col">
-						<div>
-							<Heading size="sm">{t('seriesSettingsScene.delete.heading')}</Heading>
-							<Text size="sm" variant="muted">
-								{t('seriesSettingsScene.delete.description')}
-							</Text>
-						</div>
-						<div className="flex">
-							<Button
-								type="button"
-								variant="destructive"
-								disabled={isDeleting}
-								onClick={() => setShowDeleteConfirm(true)}
-							>
-								{t('seriesSettingsScene.delete.button')}
-							</Button>
-						</div>
-						<ConfirmationModal
-							title={t('seriesSettingsScene.delete.confirm.title')}
-							description={t('seriesSettingsScene.delete.confirm.description')}
-							confirmText={t('seriesSettingsScene.delete.confirm.confirm')}
-							confirmVariant="destructive"
-							confirmIsLoading={isDeleting}
-							isOpen={showDeleteConfirm}
-							onClose={() => setShowDeleteConfirm(false)}
-							onConfirm={() => deleteSeries({ id: series.id })}
-							trigger={null}
-						/>
-					</div>
-				)}
-			</div>
+					<ConfirmationModal
+						title={t('seriesSettingsScene.delete.confirm.title')}
+						description={t('seriesSettingsScene.delete.confirm.description')}
+						confirmText={t('seriesSettingsScene.delete.confirm.confirm')}
+						confirmVariant="destructive"
+						confirmIsLoading={isDeleting}
+						isOpen={showDeleteConfirm}
+						onClose={() => setShowDeleteConfirm(false)}
+						onConfirm={() => deleteSeries({ id: series.id })}
+						trigger={null}
+					/>
+				</SettingsSection>
+			)}
 		</SceneContainer>
 	)
 }

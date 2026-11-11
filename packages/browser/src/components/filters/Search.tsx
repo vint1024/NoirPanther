@@ -1,8 +1,9 @@
 import { cn, ProgressSpinner, usePreviousIsDifferent } from '@stump/components'
-import { useLocaleContext } from '@stump/i18n'
 import { SearchIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useDebouncedValue } from 'rooks'
+
+import { useTranslate } from '@/hooks/useTranslate'
 
 type Props = {
 	/**
@@ -38,7 +39,7 @@ export default function Search({
 	isLoading,
 	isDisabled,
 }: Props) {
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 	const inputRef = useRef<HTMLInputElement>(null)
 	const containerRef = useRef<HTMLDivElement>(null)
 	const [expanded, setExpanded] = useState(() => !!initialValue)

@@ -1,8 +1,8 @@
 import { useSDK, useSuspenseGraphQL } from '@stump/client'
 import { Label, Text } from '@stump/components'
 import { graphql } from '@stump/graphql'
-import { useLocaleContext } from '@stump/i18n'
 
+import { useTranslate } from '@/hooks/useTranslate'
 import { usePaths } from '@/paths'
 
 import { EntityCard } from '../entity'
@@ -24,7 +24,7 @@ type Props = {
 }
 
 export default function LastVisitedLibrary({ container }: Props) {
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 	const paths = usePaths()
 	const { sdk } = useSDK()
 	const {
@@ -40,7 +40,7 @@ export default function LastVisitedLibrary({ container }: Props) {
 			<div className="gap-y-2 flex flex-col">
 				<Label className="text-sm">{t('components.library.LastVisitedLibrary.lastVisited')}</Label>
 				<EntityCard
-					href={paths.librarySeries(library.id)}
+					href={paths.library(library.id)}
 					imageUrl={library.thumbnail.url}
 					isCover
 					className="flex-auto shrink-0"

@@ -17,7 +17,7 @@ impl MigrationTrait for Migration {
 		let conn = manager.get_connection();
 		if conn.get_database_backend() == DbBackend::Postgres {
 			for table in ["book_club_members", "book_club_invitations"] {
-				conn.execute(Statement::from_string(
+				conn.execute_raw(Statement::from_string(
 					DbBackend::Postgres,
 					format!(
 						r#"ALTER TABLE {table}
@@ -41,7 +41,7 @@ impl MigrationTrait for Migration {
 		let conn = manager.get_connection();
 		if conn.get_database_backend() == DbBackend::Postgres {
 			for table in ["book_club_members", "book_club_invitations"] {
-				conn.execute(Statement::from_string(
+				conn.execute_raw(Statement::from_string(
 					DbBackend::Postgres,
 					format!(
 						r#"ALTER TABLE {table}

@@ -1,13 +1,14 @@
 import { Button, Input, InputGroup, Label, Text } from '@stump/components'
-import { useLocaleContext } from '@stump/i18n'
 import { Eye, EyeOff, Shield } from 'lucide-react'
 import { useState } from 'react'
 import { useFormContext, useFormState } from 'react-hook-form'
 
+import { useTranslate } from '@/hooks/useTranslate'
+
 import { CreateOrUpdateUserSchema } from './schema'
 
 export default function AccountDetails() {
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 	const form = useFormContext<CreateOrUpdateUserSchema>()
 	const { errors } = useFormState({ control: form.control })
 

@@ -1,6 +1,7 @@
 import { Text } from '@stump/components'
-import { useLocaleContext } from '@stump/i18n'
 import { useCallback } from 'react'
+
+import { useTranslate } from '@/hooks/useTranslate'
 
 import { EpubContent, useEpubReaderContext } from '../context'
 
@@ -37,7 +38,7 @@ function TableOfContentsItem({ item, level, handleSelect }: ItemProps) {
 }
 
 export default function TableOfContents({ onLocationChanged }: Props) {
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 	const { readerMeta, controls } = useEpubReaderContext()
 	const { toc } = readerMeta.bookMeta || {}
 

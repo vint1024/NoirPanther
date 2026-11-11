@@ -1,12 +1,12 @@
 import { PREFETCH_STALE_TIME, queryClient, useInfiniteSuspenseGraphQL, useSDK } from '@stump/client'
 import { Text } from '@stump/components'
 import { graphql } from '@stump/graphql'
-import { useLocaleContext } from '@stump/i18n'
 import { BookX } from 'lucide-react'
 import { Suspense, useCallback } from 'react'
 
 import BookCard from '@/components/book/BookCard'
 import HorizontalCardList from '@/components/HorizontalCardList'
+import { useTranslate } from '@/hooks/useTranslate'
 
 const query = graphql(`
 	query BooksAfterCurrentQuery($id: ID!, $pagination: Pagination) {
@@ -61,7 +61,7 @@ export default function BooksAfterCurrentContainer({ cursor }: Props) {
 }
 
 function BooksAfterCurrent({ cursor }: Props) {
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 	const { data, hasNextPage, isFetchingNextPage, fetchNextPage } = useInfiniteSuspenseGraphQL(
 		query,
 		['booksAfterCursor', cursor],

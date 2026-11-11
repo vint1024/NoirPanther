@@ -1,12 +1,13 @@
 import { Input } from '@stump/components'
-import { useLocaleContext } from '@stump/i18n'
 import { useCallback, useEffect } from 'react'
 import { useFormContext, useFormState, useWatch } from 'react-hook-form'
+
+import { useTranslate } from '@/hooks/useTranslate'
 
 import { CreateOrUpdateUserSchema } from './schema'
 
 export default function MaxSessionsAllowed() {
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 	const form = useFormContext<CreateOrUpdateUserSchema>()
 	const { errors } = useFormState({ control: form.control })
 

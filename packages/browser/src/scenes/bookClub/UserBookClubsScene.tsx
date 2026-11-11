@@ -1,10 +1,10 @@
 import { useSuspenseGraphQL } from '@stump/client'
 import { ButtonOrLink, Card, cx, Heading, Text } from '@stump/components'
 import { graphql, UserBookClubsSceneQuery } from '@stump/graphql'
-import { useLocaleContext } from '@stump/i18n'
 import { Helmet } from 'react-helmet'
 
 import { SceneContainer } from '@/components/container'
+import { useTranslate } from '@/hooks/useTranslate'
 import { usePaths } from '@/paths'
 
 // TODO(book-clubs): This query needs a complete rewrite
@@ -30,7 +30,7 @@ type Club = UserBookClubsSceneQuery['bookClubs'][number]
  * A scene that displays all the book clubs the user is a member of
  */
 export default function UserBookClubsScene() {
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 	const paths = usePaths()
 	const {
 		data: { bookClubs },

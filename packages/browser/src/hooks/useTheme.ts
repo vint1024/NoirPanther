@@ -1,6 +1,8 @@
 import { useMemo } from 'react'
 import { useMediaMatch } from 'rooks'
 
+import { useUserStore } from '@/stores'
+
 import { usePreferences } from './usePreferences'
 
 /**
@@ -94,3 +96,11 @@ export const THEMES_WITH_GRADIENTS = [
 	'vibranium-light',
 	'gold-light',
 ]
+
+/* returns true if the active theme is a dark variant, separate from useTheme since that pings gql */
+export const useIsDarkTheme = () => {
+	const instantTheme = useUserStore((state) => state.userPreferences?.appTheme)
+	const prefersDark = useMediaMatch('(prefers-color-scheme: dark)')
+	// NoirPanther: no saved theme means the default, Vibranium (dark) — not the OS setting
+	return [...DARK_THEMES, ...(prefersDark ? ['system'] : [])].includes(instantTheme || 'vibranium')
+}

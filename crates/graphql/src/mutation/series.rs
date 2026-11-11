@@ -8,7 +8,7 @@ use sea_orm::{
 	prelude::*,
 	sea_query::{LikeExpr, OnConflict, Query},
 	ActiveValue::Set,
-	TransactionTrait,
+	ExprTrait, TransactionTrait,
 };
 use stump_core::{
 	image::{
@@ -211,11 +211,7 @@ impl SeriesMutation {
 			.await?
 			.ok_or("Media not found")?;
 
-		let page = input.params.page();
-
-		if book.extension == "epub" && page > 1 {
-			return Err("Cannot set thumbnail from EPUB chapter".into());
-		}
+		let page = input.params.page_for(&book.extension)?;
 
 		let image_options = config
 			.ok_or("Library config not found")?

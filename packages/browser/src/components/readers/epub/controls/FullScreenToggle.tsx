@@ -1,11 +1,12 @@
-import { useLocaleContext } from '@stump/i18n'
 import { Fullscreen, Shrink } from 'lucide-react'
+
+import { useTranslate } from '@/hooks/useTranslate'
 
 import { useEpubReaderControls } from '../context'
 import ControlButton from './ControlButton'
 
 export default function FullScreenToggle() {
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 	const { fullscreen, setFullscreen } = useEpubReaderControls()
 
 	const Icon = fullscreen ? Shrink : Fullscreen

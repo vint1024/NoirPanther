@@ -1,12 +1,13 @@
 import { Accordion, Preformatted, Text } from '@stump/components'
-import { useLocaleContext } from '@stump/i18n'
 import { useMemo } from 'react'
 import { useFormContext, useWatch } from 'react-hook-form'
+
+import { useTranslate } from '@/hooks/useTranslate'
 
 import { FilterGroupSchema, intoAPIFilters, SmartListFormSchema } from '../schema'
 
 export default function FilterConfigJSON() {
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 	const form = useFormContext<SmartListFormSchema>()
 	const { filters } = useWatch({ control: form.control })
 

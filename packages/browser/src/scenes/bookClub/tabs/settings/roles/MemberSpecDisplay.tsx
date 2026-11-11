@@ -1,13 +1,13 @@
 import { Button, Card, Heading, Input, Text } from '@stump/components'
-import { useLocaleContext } from '@stump/i18n'
 import { useState } from 'react'
 
 import { useBookClubContext } from '@/components/bookClub'
+import { useTranslate } from '@/hooks/useTranslate'
 
 const upperFirst = (str: string) => str.charAt(0).toUpperCase() + str.slice(1)
 
 export default function MemberSpecDisplay() {
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 	const {
 		bookClub: { roleSpec },
 		patchClub,

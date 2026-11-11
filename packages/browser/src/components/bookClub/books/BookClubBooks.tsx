@@ -1,12 +1,12 @@
 import { useInfiniteCursorGraphQL } from '@stump/client'
 import { ButtonOrLink, cn, Heading, ScrollArea, Text } from '@stump/components'
 import { graphql } from '@stump/graphql'
-import { useLocaleContext } from '@stump/i18n'
 import AutoSizer from 'react-virtualized-auto-sizer'
 import { useMediaMatch, useToggle } from 'rooks'
 
 import { useBookClubContext } from '@/components/bookClub'
 import GenericEmptyState from '@/components/GenericEmptyState'
+import { useTranslate } from '@/hooks/useTranslate'
 import { usePaths } from '@/paths'
 
 import BookClubBookItem from './BookClubBookItem'
@@ -31,7 +31,7 @@ const query = graphql(`
 `)
 
 export default function BookClubBooks() {
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 	const paths = usePaths()
 	const { bookClub, viewerCanManage } = useBookClubContext()
 

@@ -1,11 +1,11 @@
 import { useInfiniteCursorGraphQL } from '@stump/client'
 import { Avatar, Button, Card, Text } from '@stump/components'
 import { graphql } from '@stump/graphql'
-import { useLocaleContext } from '@stump/i18n'
 import upperFirst from 'lodash/upperFirst'
 import { useMemo } from 'react'
 
 import { useBookClubContext } from '@/components/bookClub'
+import { useTranslate } from '@/hooks/useTranslate'
 
 const query = graphql(`
 	query BookClubMembersList($id: ID!, $pagination: CursorPagination!) {
@@ -32,7 +32,7 @@ const query = graphql(`
  * circular vendor chunk that broke app start-up.
  */
 export default function BookClubMembersScene() {
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 	const {
 		bookClub: { id, roleSpec },
 	} = useBookClubContext()

@@ -1,7 +1,8 @@
 import { useSDK } from '@stump/client'
 import { Link, Text } from '@stump/components'
-import { useLocaleContext } from '@stump/i18n'
 import { useEffect, useState } from 'react'
+
+import { useTranslate } from '@/hooks/useTranslate'
 
 type Props = {
 	/**
@@ -19,7 +20,7 @@ type Props = {
  * such as reading progress, bookmarks, and annotations.
  */
 export default function NativePDFViewer({ id }: Props) {
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 	const { sdk } = useSDK()
 
 	const [pdfObjectUrl, setPdfObjectUrl] = useState<string>()

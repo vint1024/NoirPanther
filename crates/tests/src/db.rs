@@ -4,9 +4,9 @@ use models::entity::{
 	book_club_invitation, book_club_member, content_access_rule, device_public_key,
 	kobo_sync_session, library, library_config, library_exclusion, library_path, media,
 	media_analysis, media_metadata, media_tag, reading_device, reading_session,
-	refresh_token, series, series_merge, series_metadata, server_config, session,
-	smart_list, smart_list_access_rule, smart_list_view, tag, user, user_login_activity,
-	user_preferences,
+	refresh_token, scanned_directory, series, series_merge, series_metadata,
+	server_config, session, smart_list, smart_list_access_rule, smart_list_view, tag,
+	user, user_login_activity, user_preferences,
 };
 use sea_orm::{ConnectionTrait, Database, DbBackend, DbConn, DbErr, Schema};
 
@@ -108,7 +108,7 @@ fn swap_database(url: &str, name: &str) -> String {
 /// is left alone so a parallel run's databases survive.
 async fn drop_stale_test_databases(admin: &DbConn) {
 	let Ok(rows) = admin
-		.query_all(sea_orm::Statement::from_string(
+		.query_all_raw(sea_orm::Statement::from_string(
 			DbBackend::Postgres,
 			"SELECT datname FROM pg_database WHERE datname LIKE 'stump_test_%'",
 		))
@@ -169,6 +169,8 @@ pub async fn create_database_tables(db: &DbConn) -> Result<(), DbErr> {
 		// series merging) reference them from the shared `*_for_user` selects
 		schema.create_table_from_entity(content_access_rule::Entity),
 		schema.create_table_from_entity(library_path::Entity),
+		// create_library clears stored mtimes under a new library root (upstream 0.1.11, #1467)
+		schema.create_table_from_entity(scanned_directory::Entity),
 		schema.create_table_from_entity(series_merge::Entity),
 		// failed sign-ins are counted per address from this table (login throttling)
 		schema.create_table_from_entity(user_login_activity::Entity),
@@ -188,7 +190,7 @@ pub async fn create_database_tables(db: &DbConn) -> Result<(), DbErr> {
 	];
 
 	for stmt in tables {
-		db.execute(db.get_database_backend().build(&stmt)).await?;
+		db.execute(&stmt).await?;
 	}
 
 	// Indexes the entities do not carry but the code relies on. Building a schema from entities

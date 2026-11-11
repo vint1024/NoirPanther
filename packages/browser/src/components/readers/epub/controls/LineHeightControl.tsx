@@ -1,14 +1,14 @@
 import { cx, IconButton, Label, TEXT_VARIANTS } from '@stump/components'
-import { useLocaleContext } from '@stump/i18n'
 import { Minus, Plus } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 
+import { useTranslate } from '@/hooks/useTranslate'
 import { useBookPreferences } from '@/scenes/book/reader/useBookPreferences'
 
 import { useEpubReaderContext } from '../context'
 
 export default function LineHeightControl() {
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 	const {
 		readerMeta: { bookEntity },
 	} = useEpubReaderContext()

@@ -1,20 +1,11 @@
 import { useGraphQLMutation } from '@stump/client'
-import {
-	Alert,
-	AlertDescription,
-	AlertTitle,
-	Button,
-	ConfirmationModal,
-	Heading,
-	Text,
-} from '@stump/components'
+import { Button, ConfirmationModal, NewCard } from '@stump/components'
 import { graphql } from '@stump/graphql'
-import { useLocaleContext } from '@stump/i18n'
 import { useQueryClient } from '@tanstack/react-query'
-import { AlertTriangle } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import { toast } from 'sonner'
 
+import { useTranslate } from '@/hooks/useTranslate'
 import { invalidateThumbnailQueries } from '@/utils/query'
 
 import { useLibraryManagement } from '../../context'
@@ -26,11 +17,11 @@ const mutation = graphql(`
 `)
 
 export default function DeleteLibraryThumbnails() {
-	const { t } = useLocaleContext()
 	const queryClient = useQueryClient()
 	const {
 		library: { id },
 	} = useLibraryManagement()
+	const { t, translate } = useTranslate()
 
 	// This is a naive way to prevent the user from deleting the thumbnails multiple times
 	// in a row. I don't feel it would be worth it to implement a more robust solution.
@@ -47,9 +38,7 @@ export default function DeleteLibraryThumbnails() {
 			)
 		} catch (error) {
 			console.error(error)
-			const fallbackMessage = t(
-				'scenes.library.tabs.settings.options.thumbnails.DeleteLibraryThumbnails.deleteError',
-			)
+			const fallbackMessage = 'An error occurred while deleting the library thumbnails'
 			if (error instanceof Error) {
 				toast.error(error.message || fallbackMessage)
 			} else {
@@ -60,57 +49,30 @@ export default function DeleteLibraryThumbnails() {
 
 	return (
 		<>
-			<div>
-				<Heading size="sm">
-					{t('scenes.library.tabs.settings.options.thumbnails.DeleteLibraryThumbnails.heading')}
-				</Heading>
-				<Text size="sm" variant="muted">
-					{t('scenes.library.tabs.settings.options.thumbnails.DeleteLibraryThumbnails.description')}
-				</Text>
-			</div>
-
-			<div className="flex">
+			<NewCard.Row
+				label={t('thumbnailManagement.deleteThumbnails.label')}
+				description={t('thumbnailManagement.deleteThumbnails.descriptionLibrary')}
+			>
 				<Button
 					variant="destructive"
 					onClick={() => setShowConfirmation(true)}
 					className="shrink-0"
 					disabled={isPending || !!data}
 				>
-					{t('scenes.library.tabs.settings.options.thumbnails.DeleteLibraryThumbnails.button')}
+					{translate('shared.common.delete')}
 				</Button>
-			</div>
+			</NewCard.Row>
 
 			<ConfirmationModal
-				title={t(
-					'scenes.library.tabs.settings.options.thumbnails.DeleteLibraryThumbnails.modalTitle',
-				)}
-				description={t(
-					'scenes.library.tabs.settings.options.thumbnails.DeleteLibraryThumbnails.modalDescription',
-				)}
-				confirmText={t(
-					'scenes.library.tabs.settings.options.thumbnails.DeleteLibraryThumbnails.button',
-				)}
+				title={t('thumbnailManagement.deleteThumbnails.label')}
+				description={translate('shared.common.thisActionCannotBeUndone')}
+				confirmText={translate('shared.common.delete')}
 				confirmVariant="destructive"
 				isOpen={showConfirmation && !data}
 				onClose={() => setShowConfirmation(false)}
 				onConfirm={handleDeleteThumbnails}
 				confirmIsLoading={isPending}
-				size="md"
-			>
-				<Alert variant="warning">
-					<AlertTriangle />
-					<AlertTitle>
-						{t(
-							'scenes.library.tabs.settings.options.thumbnails.DeleteLibraryThumbnails.alertTitle',
-						)}
-					</AlertTitle>
-					<AlertDescription>
-						{t(
-							'scenes.library.tabs.settings.options.thumbnails.DeleteLibraryThumbnails.alertDescription',
-						)}
-					</AlertDescription>
-				</Alert>
-			</ConfirmationModal>
+			/>
 		</>
 	)
 }

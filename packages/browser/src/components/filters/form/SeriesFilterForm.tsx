@@ -1,10 +1,11 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Form } from '@stump/components'
 import { SeriesFilterInput } from '@stump/graphql'
-import { useLocaleContext } from '@stump/i18n'
 import { useMemo } from 'react'
 import { useForm } from 'react-hook-form'
 import z from 'zod'
+
+import { useTranslate } from '@/hooks/useTranslate'
 
 import { useSeriesFilterContext } from '../context'
 import AgeRatingFilter from './AgeRatingFilter'
@@ -27,7 +28,7 @@ export type SeriesFilterFormSchema = z.infer<typeof schema>
 
 export default function SeriesFilterForm() {
 	const { filters, setFilters } = useSeriesFilterContext()
-	const { t } = useLocaleContext()
+	const { t } = useTranslate()
 
 	const statusOptions = useMemo(
 		() => [

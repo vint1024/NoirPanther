@@ -1,9 +1,10 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Form, Input, Popover, useBoolean } from '@stump/components'
-import { useLocaleContext } from '@stump/i18n'
 import { useMemo, useRef } from 'react'
 import { FieldValues, useForm } from 'react-hook-form'
 import { z } from 'zod'
+
+import { useTranslate } from '@/hooks/useTranslate'
 
 interface PagePopoverFormProps {
 	pos: number
@@ -23,7 +24,7 @@ export default function PagePopoverForm({
 }: PagePopoverFormProps) {
 	const inputRef = useRef<HTMLInputElement | null>(null)
 
-	const { t } = useLocaleContext()
+	const { translate } = useTranslate()
 
 	const [isOpen, { on, off }] = useBoolean()
 
@@ -35,7 +36,7 @@ export default function PagePopoverForm({
 				return num > 0 && num <= totalPages
 			},
 			() => ({
-				message: t('components.PagePopoverForm.validation', { max: totalPages }),
+				message: `Please enter a number from 1 to ${totalPages}.`,
 			}),
 		),
 	})
@@ -75,13 +76,13 @@ export default function PagePopoverForm({
 				<div className="gap-2 flex flex-col">
 					<Form id={`pagination-page-entry-form-${pos}`} form={form} onSubmit={handleSubmit}>
 						<Input
-							label={t('components.PagePopoverForm.label')}
+							label={translate('shared.imageReader.goToPage.label')}
 							type="number"
 							autoFocus
 							max={totalPages}
 							defaultValue={currentPage}
 							errorMessage={errors.goTo?.message as string}
-							description={t('components.PagePopoverForm.description', { max: totalPages })}
+							description={`Enter a number from 1 to ${totalPages}.`}
 							{...register}
 							ref={(ref) => {
 								if (ref) {
