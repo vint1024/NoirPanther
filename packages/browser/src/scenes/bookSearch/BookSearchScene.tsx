@@ -4,6 +4,7 @@ import { graphql, InterfaceLayout, MediaFilterInput, MediaOrderBy } from '@stump
 import { useQueryClient } from '@tanstack/react-query'
 import { Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import { Helmet } from 'react-helmet'
+import { useMediaMatch } from 'rooks'
 import { useShallow } from 'zustand/react/shallow'
 
 import { BookCard, BookTable } from '@/components/book'
@@ -130,6 +131,7 @@ function getQueryKey(
 }
 
 function BookSearchScene() {
+	const isMobile = useMediaMatch('(max-width: 768px)')
 	const [containerRef, isInView] = useIsInView<HTMLDivElement>()
 	const { layoutMode, setLayout, columns, setColumns, persistedOrdering, setPersistedOrdering } =
 		useBooksLayout(
@@ -327,6 +329,17 @@ function BookSearchScene() {
 		}
 	}
 
+	const filterHeader = (isInPageHeader: boolean) => (
+		<FilterHeader
+			isInPageHeader={isInPageHeader}
+			isSearching={isLoading}
+			layoutControls={<TableOrGridLayout layout={layoutMode} setLayout={setLayout} />}
+			orderControls={<URLOrdering entity="media" />}
+			sizeControls={layoutMode === InterfaceLayout.Grid ? <GridSizeSlider /> : undefined}
+			filterControls={<URLFilterDrawer entity="media" />}
+		/>
+	)
+
 	return (
 		<FilterContext.Provider
 			value={{
@@ -344,16 +357,17 @@ function BookSearchScene() {
 
 				<section ref={containerRef} id="grid-top-indicator" className="h-0" />
 
-				<PageHeader>
-					<FilterHeader
-						isInPageHeader
-						isSearching={isLoading}
-						layoutControls={<TableOrGridLayout layout={layoutMode} setLayout={setLayout} />}
-						orderControls={<URLOrdering entity="media" />}
-						sizeControls={layoutMode === InterfaceLayout.Grid ? <GridSizeSlider /> : undefined}
-						filterControls={<URLFilterDrawer entity="media" />}
-					/>
-				</PageHeader>
+				{/* NoirPanther (B5): on a phone the controls don't fit next to the search in the page
+				    header (the filter and layout buttons were cut off), so there the bar sits under the
+				    header in its two-row layout */}
+				{isMobile ? (
+					<>
+						<PageHeader />
+						{filterHeader(false)}
+					</>
+				) : (
+					<PageHeader>{filterHeader(true)}</PageHeader>
+				)}
 
 				{enableAlphabetSelect && (
 					<BooksAlphabet
