@@ -1,8 +1,9 @@
-import { ComboBox, NativeSelect } from '@stump/components'
+import { NativeSelect } from '@stump/components'
 import { ReadingStatus } from '@stump/graphql'
 import { useCallback, useMemo } from 'react'
 import { useFormContext, useWatch } from 'react-hook-form'
 
+import { ComboBox } from '@/components/ComboBox'
 import { isConceptualOperator, SmartListFormSchema } from '@/components/smartList/createOrUpdate'
 import { useTranslate } from '@/hooks/useTranslate'
 

@@ -60,7 +60,7 @@ const pagesColumn = columnHelper.accessor('pages', {
 	),
 	enableGlobalFilter: true,
 	enableSorting: true,
-	header: () => <ColumnHeader labelKey="shared.common.pages" variant="muted" />,
+	header: () => <ColumnHeader labelKey="shared.bookMetadata.pageCount" variant="muted" />,
 	id: 'pages',
 	size: 100,
 })

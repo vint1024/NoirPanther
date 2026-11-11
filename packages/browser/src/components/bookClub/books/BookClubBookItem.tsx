@@ -2,7 +2,6 @@ import { AspectRatio, Badge, Card, cx, Heading, Link, Text } from '@stump/compon
 import { FragmentType, graphql, useFragment } from '@stump/graphql'
 import { differenceInDays, formatDistanceToNow } from 'date-fns'
 import { Book } from 'lucide-react'
-import pluralize from 'pluralize'
 import { useMemo } from 'react'
 import { match } from 'ts-pattern'
 
@@ -58,10 +57,7 @@ export default function BookClubBookItem({ data }: Props) {
 			})
 		} else if (completedAt) {
 			const daysAgo = differenceInDays(new Date(), completedAt)
-			message = t('components.bookClub.books.BookClubBookItem.completed', {
-				count: daysAgo,
-				days: pluralize('day', daysAgo),
-			})
+			message = t('components.bookClub.books.BookClubBookItem.completed', { count: daysAgo })
 		} else {
 			message = t('components.bookClub.books.BookClubBookItem.added', {
 				when: formatDistanceToNow(startedAt, { addSuffix: true }),
@@ -183,7 +179,6 @@ export default function BookClubBookItem({ data }: Props) {
 							{daysInfo.end
 								? t('components.bookClub.books.BookClubBookItem.readFor', {
 										count: differenceInDays(daysInfo.end, daysInfo.start),
-										days: pluralize('day', differenceInDays(daysInfo.end, daysInfo.start)),
 									})
 								: t('components.bookClub.books.BookClubBookItem.notCompletedYet')}
 						</span>

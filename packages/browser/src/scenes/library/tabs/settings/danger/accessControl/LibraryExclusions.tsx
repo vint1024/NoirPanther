@@ -1,19 +1,12 @@
 import { useGraphQLMutation, useSuspenseGraphQLQueries } from '@stump/client'
-import {
-	Alert,
-	AlertDescription,
-	AlertTitle,
-	ComboBox,
-	Heading,
-	Text,
-	usePrevious,
-} from '@stump/components'
+import { Alert, AlertDescription, AlertTitle, Heading, Text, usePrevious } from '@stump/components'
 import { graphql } from '@stump/graphql'
 import { useQueryClient } from '@tanstack/react-query'
 import { Info } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useDebouncedValue } from 'rooks'
 
+import { ComboBox } from '@/components/ComboBox'
 import { useAppContext } from '@/context'
 import { useTranslate } from '@/hooks/useTranslate'
 

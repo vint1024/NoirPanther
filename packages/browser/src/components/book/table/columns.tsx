@@ -92,7 +92,7 @@ const pagesColumn = columnHelper.accessor('pages', {
 	),
 	enableGlobalFilter: true,
 	enableSorting: true,
-	header: () => <ColumnHeader labelKey="shared.common.pages" variant="secondary" />,
+	header: () => <ColumnHeader labelKey="shared.bookMetadata.pageCount" variant="secondary" />,
 	id: MediaModelOrdering.Pages,
 	size: 60,
 })

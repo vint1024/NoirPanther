@@ -67,6 +67,8 @@ export type ComboBoxProps = {
 	filterable?: boolean
 	filterPlaceholder?: string
 	filterEmptyMessage?: string
+	/** NoirPanther: the label of the button that adds what was typed as a new option */
+	addOptionLabel?: (filter: string) => React.ReactNode
 	formatValue?: (value: string | string[] | undefined, options: ComboBoxOption[]) => string
 } & (SingleSelectComboBoxProps | MultiSelectComboBoxProps)
 
@@ -108,6 +110,7 @@ export function ComboBox({
 	filterable = false,
 	filterPlaceholder = 'Filter...',
 	filterEmptyMessage = 'No results found',
+	addOptionLabel,
 }: ComboBoxProps) {
 	const triggerRef = useRef<HTMLButtonElement | null>(null)
 
@@ -180,7 +183,7 @@ export function ComboBox({
 							setFilter('')
 						}}
 					>
-						Add &quot;{filter}&quot;
+						{addOptionLabel ? addOptionLabel(filter) : <>Add &quot;{filter}&quot;</>}
 					</Button>
 				</div>
 			)

@@ -1,6 +1,7 @@
 import '@/__mocks__/resizeObserver'
 
 import { useSDK, useSuspenseGraphQL } from '@stump/client'
+import { LocaleProvider } from '@stump/i18n'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
@@ -9,6 +10,11 @@ import TagSelect, { TagOption } from '../TagSelect'
 vi.mock('@stump/client', () => ({
 	useSDK: vi.fn(),
 	useSuspenseGraphQL: vi.fn(),
+}))
+// The translation hook reads the text case from the local preferences store (real @stump/client)
+vi.mock('@/stores/user', () => ({
+	useLocalPreferencesStore: (select: (store: { textCase: string }) => unknown) =>
+		select({ textCase: 'titleCase' }),
 }))
 
 const mockCacheKey = vi.fn().mockReturnValue(['tags'])
@@ -28,7 +34,11 @@ describe('TagSelect', () => {
 		} as any)
 
 		const onChange = vi.fn()
-		render(<TagSelect onChange={onChange} />)
+		render(
+			<LocaleProvider>
+				<TagSelect onChange={onChange} />
+			</LocaleProvider>,
+		)
 
 		// Open the combobox
 		await userEvent.click(screen.getByRole('combobox'))
@@ -48,7 +58,11 @@ describe('TagSelect', () => {
 			{ label: 'Apple', value: 'apple' },
 		]
 		const onChange = vi.fn()
-		render(<TagSelect selected={selected} onChange={onChange} />)
+		render(
+			<LocaleProvider>
+				<TagSelect selected={selected} onChange={onChange} />
+			</LocaleProvider>,
+		)
 
 		const trigger = screen.getByRole('combobox')
 		expect(trigger.textContent).toBe('Apple, Kiwi')
@@ -64,7 +78,11 @@ describe('TagSelect', () => {
 			{ label: 'Apple', value: 'apple' },
 			{ label: 'Cherry', value: 'cherry' },
 		]
-		render(<TagSelect selected={selected} onChange={onChange} />)
+		render(
+			<LocaleProvider>
+				<TagSelect selected={selected} onChange={onChange} />
+			</LocaleProvider>,
+		)
 
 		// Open the combobox
 		const trigger = screen.getByRole('combobox')

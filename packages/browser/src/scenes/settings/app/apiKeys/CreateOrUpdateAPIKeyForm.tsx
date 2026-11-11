@@ -1,13 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import {
-	Alert,
-	AlertDescription,
-	ComboBox,
-	DatePicker,
-	Form,
-	Input,
-	RadioGroup,
-} from '@stump/components'
+import { Alert, AlertDescription, DatePicker, Form, Input, RadioGroup } from '@stump/components'
 import { Apikey } from '@stump/graphql'
 import { allPermissions, isUserPermission } from '@stump/sdk'
 import { addDays, endOfDay } from 'date-fns'
@@ -15,6 +7,7 @@ import { useCallback } from 'react'
 import { useForm, useFormState, useWatch } from 'react-hook-form'
 import { z } from 'zod'
 
+import { ComboBox } from '@/components/ComboBox'
 import { useAppContext } from '@/context'
 import { useTranslate } from '@/hooks/useTranslate'
 

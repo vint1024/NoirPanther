@@ -1,15 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useGraphQLMutation } from '@stump/client'
-import {
-	Button,
-	CheckBox,
-	ComboBox,
-	Dialog,
-	Form,
-	Input,
-	Label,
-	NativeSelect,
-} from '@stump/components'
+import { Button, CheckBox, Dialog, Form, Input, Label, NativeSelect } from '@stump/components'
 import {
 	extractErrorMessage,
 	FragmentType,
@@ -21,6 +12,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useForm, useFormState, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
 
+import { ComboBox } from '@/components/ComboBox'
 import { useTranslate } from '@/hooks/useTranslate'
 
 import { scheduledJobRowFragment } from './ScheduledJobRow'

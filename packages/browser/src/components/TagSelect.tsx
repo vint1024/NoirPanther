@@ -1,7 +1,9 @@
 import { useSDK, useSuspenseGraphQL } from '@stump/client'
-import { ComboBox } from '@stump/components'
 import { graphql } from '@stump/graphql'
 import { useCallback, useEffect, useState } from 'react'
+
+import { ComboBox } from '@/components/ComboBox'
+import { useTranslate } from '@/hooks/useTranslate'
 
 const query = graphql(`
 	query TagSelectQuery {
@@ -25,6 +27,7 @@ type Props = {
 }
 
 export default function TagSelect({ label, description, selected = [], onChange }: Props) {
+	const { t } = useTranslate()
 	const { sdk } = useSDK()
 	const {
 		data: { tags },
@@ -82,6 +85,7 @@ export default function TagSelect({ label, description, selected = [], onChange 
 			onAddOption={(option) =>
 				setOptions((curr) => [...curr, option].sort((a, b) => a.label.localeCompare(b.label)))
 			}
+			placeholder={t('tagSelect.placeholder')}
 			isMultiSelect
 			filterable
 		/>

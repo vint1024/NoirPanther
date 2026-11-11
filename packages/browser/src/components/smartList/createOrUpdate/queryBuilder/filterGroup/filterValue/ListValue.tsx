@@ -1,7 +1,7 @@
-import { ComboBox } from '@stump/components'
 import { useCallback } from 'react'
 import { useFormContext, useWatch } from 'react-hook-form'
 
+import { ComboBox } from '@/components/ComboBox'
 import { isNumberField, SmartListFormSchema } from '@/components/smartList/createOrUpdate'
 import { useTranslate } from '@/hooks/useTranslate'
 

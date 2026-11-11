@@ -1,9 +1,10 @@
 import { useSDK, useSuspenseGraphQL } from '@stump/client'
-import { Button, ComboBox, NativeSelect } from '@stump/components'
+import { Button, NativeSelect } from '@stump/components'
 import { ContentRuleDimension, ContentRuleMode, graphql } from '@stump/graphql'
 import { Plus, X } from 'lucide-react'
 import { useCallback, useMemo } from 'react'
 
+import { ComboBox } from '@/components/ComboBox'
 import { useTranslate } from '@/hooks/useTranslate'
 
 const optionsQuery = graphql(`

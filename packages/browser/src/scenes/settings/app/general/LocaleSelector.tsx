@@ -1,7 +1,7 @@
-import { ComboBox } from '@stump/components'
 import { isLocale, localeNames } from '@stump/i18n'
 import { useCallback } from 'react'
 
+import { ComboBox } from '@/components/ComboBox'
 import { usePreferences } from '@/hooks/usePreferences'
 import { useTranslate } from '@/hooks/useTranslate'
 

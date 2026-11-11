@@ -1002,7 +1002,7 @@
         "title": "Основная информация",
         "description": "Детали этой библиотеки, включая ее название, путь и описание",
         "form": {
-          "submit": "Обновление библиотеки"
+          "submit": "Обновить библиотеку"
         }
       },
       "options/reading": {
@@ -3223,6 +3223,16 @@
         "configureOrdering": "Настроить сортировку"
       },
       "uploadRejected": "Часть файлов не принята — проверьте тип и размер",
+      "rulesCount_one": "{{count}} правило",
+      "rulesCount_few": "{{count}} правила",
+      "rulesCount_many": "{{count}} правил",
+      "rulesCount_other": "{{count}} правила",
+      "comboBox": {
+        "placeholder": "Выберите…",
+        "filterPlaceholder": "Фильтр…",
+        "filterEmptyMessage": "Ничего не найдено",
+        "addOption": "Добавить «{{filter}}»"
+      },
       "locationNotFound": "В книге нет такого места",
       "sidebarBase": {
         "title": "Боковая панель",
@@ -3306,14 +3316,20 @@
         "books": {
           "BookClubBookItem": {
             "started": "Начато {{when}}",
-            "completed": "Завершено {{count}} {{days}} назад",
+            "completed_one": "Завершено {{count}} день назад",
+            "completed_few": "Завершено {{count}} дня назад",
+            "completed_many": "Завершено {{count}} дней назад",
+            "completed_other": "Завершено {{count}} дня назад",
             "added": "Добавлено {{when}}",
             "currentlyReading": "Сейчас читается",
             "pastBook": "Прошлая книга",
             "untitled": "Без названия",
             "externalLink": "Внешняя ссылка",
             "accessBook": "Открыть книгу",
-            "readFor": "Читалось {{count}} {{days}}",
+            "readFor_one": "Читалось {{count}} день",
+            "readFor_few": "Читалось {{count}} дня",
+            "readFor_many": "Читалось {{count}} дней",
+            "readFor_other": "Читалось {{count}} дня",
             "notCompletedYet": "Ещё не завершено"
           },
           "BookClubBooks": {

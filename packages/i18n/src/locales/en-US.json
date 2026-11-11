@@ -3219,6 +3219,14 @@
         "configureOrdering": "Configure ordering"
       },
       "uploadRejected": "Some files were rejected. Please check the file type and size",
+      "rulesCount_one": "{{count}} rule",
+      "rulesCount_other": "{{count}} rules",
+      "comboBox": {
+        "placeholder": "Select...",
+        "filterPlaceholder": "Filter...",
+        "filterEmptyMessage": "No results found",
+        "addOption": "Add \"{{filter}}\""
+      },
       "locationNotFound": "Could not find that location in the publication",
       "sidebarBase": {
         "title": "Sidebar",
@@ -3302,14 +3310,16 @@
         "books": {
           "BookClubBookItem": {
             "started": "Started {{when}}",
-            "completed": "Completed {{count}} {{days}} ago",
+            "completed_one": "Completed {{count}} day ago",
+            "completed_other": "Completed {{count}} days ago",
             "added": "Added {{when}}",
             "currentlyReading": "Currently reading",
             "pastBook": "Past book",
             "untitled": "Untitled",
             "externalLink": "External link",
             "accessBook": "Access book",
-            "readFor": "Read for {{count}} {{days}}",
+            "readFor_one": "Read for {{count}} day",
+            "readFor_other": "Read for {{count}} days",
             "notCompletedYet": "Not completed yet"
           },
           "BookClubBooks": {

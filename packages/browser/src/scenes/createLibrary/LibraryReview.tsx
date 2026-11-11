@@ -1,5 +1,4 @@
 import { LibraryPattern } from '@stump/graphql'
-import pluralize from 'pluralize'
 import { useFormContext, useWatch } from 'react-hook-form'
 import { match } from 'ts-pattern'
 
@@ -113,7 +112,7 @@ export default function LibraryReview() {
 					label={t(getLabelKey('ignoreRules'))}
 					value={
 						state.ignoreRules?.length
-							? `${state.ignoreRules.length} ${pluralize('rule', state.ignoreRules.length)}`
+							? t('components.rulesCount', { count: state.ignoreRules.length })
 							: undefined
 					}
 				/>

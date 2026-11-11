@@ -1,9 +1,10 @@
 import { useGraphQLMutation, useSDK, useSuspenseGraphQL } from '@stump/client'
-import { Badge, Button, ComboBox, Dialog, Input } from '@stump/components'
+import { Badge, Button, Dialog, Input } from '@stump/components'
 import { EmailerSendTo, graphql, UserPermission } from '@stump/graphql'
 import { Suspense, useCallback, useMemo, useState } from 'react'
 import { toast } from 'sonner'
 
+import { ComboBox } from '@/components/ComboBox'
 import { useAppContext } from '@/context'
 import { useTranslate } from '@/hooks/useTranslate'
 

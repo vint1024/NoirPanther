@@ -1,7 +1,8 @@
-import { ComboBox, Label } from '@stump/components'
+import { Label } from '@stump/components'
 import { isSupportedFont } from '@stump/sdk'
 import { useCallback } from 'react'
 
+import { ComboBox } from '@/components/ComboBox'
 import { useTranslate } from '@/hooks/useTranslate'
 import { useBookPreferences } from '@/scenes/book/reader/useBookPreferences'
 import { SUPPORTED_FONT_OPTIONS } from '@/scenes/settings/app/preferences/FontSelect'

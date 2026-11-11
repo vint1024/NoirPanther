@@ -1,8 +1,9 @@
-import { ComboBox, NewCard } from '@stump/components'
+import { NewCard } from '@stump/components'
 import { SupportedFont } from '@stump/graphql'
 import { isSupportedFont } from '@stump/sdk'
 import { useCallback } from 'react'
 
+import { ComboBox } from '@/components/ComboBox'
 import { usePreferences } from '@/hooks/usePreferences'
 import { useTranslate } from '@/hooks/useTranslate'
 
