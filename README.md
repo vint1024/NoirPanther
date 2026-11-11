@@ -46,8 +46,8 @@ Registry — no login required:
 | Tag                                      | What you get                                                    |
 | ---------------------------------------- | --------------------------------------------------------------- |
 | `ghcr.io/vint1024/noirpanther:latest`    | the newest release                                              |
-| `ghcr.io/vint1024/noirpanther:0.1.10`    | the newest fork revision built on Stump 0.1.10                  |
-| `ghcr.io/vint1024/noirpanther:0.1.10-r1` | exactly this release (pinned — updates only when you change it) |
+| `ghcr.io/vint1024/noirpanther:0.1.12`    | the newest fork revision built on Stump 0.1.12                  |
+| `ghcr.io/vint1024/noirpanther:0.1.12-r1` | exactly this release (pinned — updates only when you change it) |
 
 ### With the built-in SQLite database
 
@@ -185,10 +185,11 @@ for the details:
 - OIDC authentication
 - Kobo and KOReader sync
 - Smart lists, reading progress and statistics
+- A reading timeline and journal per book (since Stump 0.1.11)
 
 ## Versioning and updates
 
-Releases are numbered **`<Stump version>-r<N>`**: `0.1.10-r1` is built from Stump `0.1.10`, and
+Releases are numbered **`<Stump version>-r<N>`**: `0.1.12-r1` is built from Stump `0.1.12`, and
 `r1` is the first fork revision on top of it. So the first half tells you which Stump you are getting.
 
 The server checks this repository's releases and tells the owner in **Settings → Server → General**
