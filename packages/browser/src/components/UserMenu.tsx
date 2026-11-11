@@ -93,7 +93,7 @@ export default function UserMenu() {
 								{platform !== 'browser' && (
 									<Dropdown.Item onClick={() => navigate('/')} className={itemClasses()}>
 										<Server className="h-4 w-4" />
-										Switch server
+										{t('components.UserMenu.switchServer')}
 									</Dropdown.Item>
 								)}
 

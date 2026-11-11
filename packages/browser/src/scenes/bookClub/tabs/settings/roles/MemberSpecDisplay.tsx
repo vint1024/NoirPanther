@@ -80,7 +80,7 @@ export default function MemberSpecDisplay() {
 
 			<div>
 				<Button onClick={() => patchClub({ memberRoleSpec: updatedSpec })} disabled={!isDifferent}>
-					Save changes
+					{t('settingsScene.server/jobs.sections.scheduling.dialog.saveChanges')}
 				</Button>
 			</div>
 		</div>

@@ -6,6 +6,7 @@ import { ColumnDef, createColumnHelper } from '@tanstack/react-table'
 import { CellContext } from '@tanstack/react-table'
 import { format, isValid } from 'date-fns'
 
+import { ColumnHeader } from '@/components/table/ColumnHeader'
 import { usePaths } from '@/paths'
 
 import BookLinksCell from './BookLinksCell'
@@ -19,9 +20,7 @@ const coverColumn = columnHelper.display({
 	),
 	enableGlobalFilter: true,
 	header: () => (
-		<Text size="sm" variant="muted">
-			Cover
-		</Text>
+		<ColumnHeader labelKey="webApp.components.explorer.table.FileTable.cover" variant="muted" />
 	),
 	id: 'cover',
 	size: 80,
@@ -48,11 +47,7 @@ const nameColumn = columnHelper.accessor(({ resolvedName }) => resolvedName, {
 	cell: (ctx) => <NameColumnCell {...ctx} />,
 	enableGlobalFilter: true,
 	enableSorting: true,
-	header: () => (
-		<Text size="sm" variant="muted">
-			Name
-		</Text>
-	),
+	header: () => <ColumnHeader labelKey="shared.common.name" variant="muted" />,
 	id: 'name',
 	minSize: 285,
 })
@@ -65,11 +60,7 @@ const pagesColumn = columnHelper.accessor('pages', {
 	),
 	enableGlobalFilter: true,
 	enableSorting: true,
-	header: () => (
-		<Text size="sm" variant="muted">
-			Pages
-		</Text>
-	),
+	header: () => <ColumnHeader labelKey="shared.common.pages" variant="muted" />,
 	id: 'pages',
 	size: 100,
 })
@@ -97,11 +88,7 @@ const publishedColumn = columnHelper.accessor(
 		),
 		enableGlobalFilter: true,
 		enableSorting: true,
-		header: () => (
-			<Text size="sm" variant="muted">
-				Published
-			</Text>
-		),
+		header: () => <ColumnHeader labelKey="shared.bookMetadata.published" variant="muted" />,
 		id: 'published',
 	},
 )
@@ -124,11 +111,7 @@ const addedColumn = columnHelper.accessor(
 		),
 		enableGlobalFilter: true,
 		enableSorting: true,
-		header: () => (
-			<Text size="sm" variant="muted">
-				Added
-			</Text>
-		),
+		header: () => <ColumnHeader labelKey="shared.sorting.sortField.CREATED_AT" variant="muted" />,
 		id: 'added',
 	},
 )
@@ -141,11 +124,7 @@ const publisherColumn = columnHelper.accessor(({ metadata }) => metadata?.publis
 	),
 	enableGlobalFilter: true,
 	enableSorting: true,
-	header: () => (
-		<Text size="sm" variant="muted">
-			Publisher
-		</Text>
-	),
+	header: () => <ColumnHeader labelKey="shared.bookMetadata.publisher" variant="muted" />,
 	id: 'publisher',
 })
 
@@ -157,11 +136,7 @@ const ageRatingColumn = columnHelper.accessor(({ metadata }) => metadata?.ageRat
 	),
 	enableGlobalFilter: true,
 	enableSorting: true,
-	header: () => (
-		<Text size="sm" variant="muted">
-			Age Rating
-		</Text>
-	),
+	header: () => <ColumnHeader labelKey="shared.bookMetadata.ageRating" variant="muted" />,
 	id: 'age_rating',
 })
 
@@ -173,11 +148,7 @@ const genresColumn = columnHelper.accessor(({ metadata }) => metadata?.genres?.j
 	),
 	enableGlobalFilter: true,
 	enableSorting: true,
-	header: () => (
-		<Text size="sm" variant="muted">
-			Genres
-		</Text>
-	),
+	header: () => <ColumnHeader labelKey="shared.bookMetadata.genres" variant="muted" />,
 	id: 'genres',
 })
 
@@ -189,11 +160,7 @@ const volumeColumn = columnHelper.accessor(({ metadata }) => metadata?.volume, {
 	),
 	enableGlobalFilter: true,
 	enableSorting: true,
-	header: () => (
-		<Text size="sm" variant="muted">
-			Volume
-		</Text>
-	),
+	header: () => <ColumnHeader labelKey="shared.bookMetadata.volume" variant="muted" />,
 	id: 'volume',
 })
 
@@ -205,11 +172,7 @@ const inkersColumn = columnHelper.accessor(({ metadata }) => metadata?.inkers?.j
 	),
 	enableGlobalFilter: true,
 	enableSorting: true,
-	header: () => (
-		<Text size="sm" variant="muted">
-			Inkers
-		</Text>
-	),
+	header: () => <ColumnHeader labelKey="shared.bookMetadata.inkers" variant="muted" />,
 	id: 'inkers',
 })
 
@@ -221,11 +184,7 @@ const writersColumn = columnHelper.accessor(({ metadata }) => metadata?.writers?
 	),
 	enableGlobalFilter: true,
 	enableSorting: true,
-	header: () => (
-		<Text size="sm" variant="muted">
-			Writers
-		</Text>
-	),
+	header: () => <ColumnHeader labelKey="shared.bookMetadata.writers" variant="muted" />,
 	id: 'writers',
 })
 
@@ -237,11 +196,7 @@ const pencillersColumn = columnHelper.accessor(({ metadata }) => metadata?.penci
 	),
 	enableGlobalFilter: true,
 	enableSorting: true,
-	header: () => (
-		<Text size="sm" variant="muted">
-			Pencillers
-		</Text>
-	),
+	header: () => <ColumnHeader labelKey="shared.bookMetadata.pencillers" variant="muted" />,
 	id: 'pencillers',
 })
 
@@ -253,11 +208,7 @@ const coloristsColumn = columnHelper.accessor(({ metadata }) => metadata?.colori
 	),
 	enableGlobalFilter: true,
 	enableSorting: true,
-	header: () => (
-		<Text size="sm" variant="muted">
-			Colorists
-		</Text>
-	),
+	header: () => <ColumnHeader labelKey="shared.bookMetadata.colorists" variant="muted" />,
 	id: 'colorists',
 })
 
@@ -270,11 +221,7 @@ const letterersColumn = columnHelper.accessor(({ metadata }) => metadata?.letter
 
 	enableGlobalFilter: true,
 	enableSorting: true,
-	header: () => (
-		<Text size="sm" variant="muted">
-			Letterers
-		</Text>
-	),
+	header: () => <ColumnHeader labelKey="shared.bookMetadata.letterers" variant="muted" />,
 	id: 'letterers',
 })
 
@@ -287,11 +234,7 @@ const artistsColumn = columnHelper.accessor(({ metadata }) => metadata?.coverArt
 
 	enableGlobalFilter: true,
 	enableSorting: true,
-	header: () => (
-		<Text size="sm" variant="muted">
-			Artists
-		</Text>
-	),
+	header: () => <ColumnHeader labelKey="shared.bookMetadata.coverArtists" variant="muted" />,
 	id: 'artists',
 })
 
@@ -304,11 +247,7 @@ const charactersColumn = columnHelper.accessor(({ metadata }) => metadata?.chara
 
 	enableGlobalFilter: true,
 	enableSorting: true,
-	header: () => (
-		<Text size="sm" variant="muted">
-			Characters
-		</Text>
-	),
+	header: () => <ColumnHeader labelKey="shared.bookMetadata.characters" variant="muted" />,
 	id: 'characters',
 })
 
@@ -321,11 +260,7 @@ const linksColumn = columnHelper.accessor(({ metadata }) => metadata?.links?.joi
 
 	enableGlobalFilter: true,
 	enableSorting: true,
-	header: () => (
-		<Text size="sm" variant="muted">
-			Links
-		</Text>
-	),
+	header: () => <ColumnHeader labelKey="shared.bookMetadata.links" variant="muted" />,
 	id: 'links',
 })
 

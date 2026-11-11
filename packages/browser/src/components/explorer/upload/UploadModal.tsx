@@ -315,8 +315,7 @@ export default function UploadModal() {
 							<div className="mt-2">
 								<Heading size="xs">{t('fileExplorer.uploadModal.seriesName.label')}</Heading>
 								<Dialog.Description>
-									This will be used as the name of the series directory. Your zip archive will be
-									unpacked here.
+									{t('fileExplorer.uploadModal.seriesName.description')}
 								</Dialog.Description>
 								<Input
 									placeholder={t('fileExplorer.uploadModal.seriesName.placeholder')}

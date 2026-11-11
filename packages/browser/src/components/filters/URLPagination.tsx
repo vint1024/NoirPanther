@@ -79,7 +79,7 @@ export default function URLPagination({ pages, currentPage, onChangePage, onPref
 					min={1}
 				/>
 				<Text size="sm" variant="muted" className="inline-flex shrink-0">
-					of {pages}
+					{t('components.filters.URLPagination.ofPages', { pages })}
 				</Text>
 			</form>
 			<div className="gap-x-1 flex items-center">

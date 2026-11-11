@@ -125,8 +125,7 @@ export default function AddBookCard({ index }: Props) {
 						{t('scenes.bookClub.tabs.settings.scheduler.AddBookCard.externalBookHeading')}
 					</Heading>
 					<Text variant="muted" size="sm" className="mt-1">
-						If you want to add a book that isn&apos;t in your library, you can add information about
-						it here
+						{t('scenes.bookClub.tabs.settings.scheduler.AddBookCard.externalBookDescription')}
 					</Text>
 				</div>
 
@@ -172,8 +171,7 @@ export default function AddBookCard({ index }: Props) {
 					{t('scenes.bookClub.tabs.settings.scheduler.AddBookCard.configureDatesHeading')}
 				</Heading>
 				<Text variant="muted" size="sm" className="mt-1">
-					If not provided, the start and end dates will be set to a reasonable default based on the
-					last book&apos;s end date
+					{t('scenes.bookClub.tabs.settings.scheduler.AddBookCard.configureDatesDescription')}
 				</Text>
 			</div>
 

@@ -6,6 +6,7 @@ import { ColumnSort } from '@stump/sdk'
 import { CellContext, ColumnDef, createColumnHelper } from '@tanstack/react-table'
 import { format } from 'date-fns'
 
+import { ColumnHeader } from '@/components/table/ColumnHeader'
 import { usePaths } from '@/paths'
 import { isEbookExtension } from '@/utils/readingProgress'
 
@@ -78,11 +79,7 @@ const nameColumn = columnHelper.accessor(({ resolvedName }) => resolvedName, {
 	cell: (ctx) => <NameColumnCell {...ctx} />,
 	enableGlobalFilter: true,
 	enableSorting: true,
-	header: () => (
-		<Text size="sm" variant="secondary">
-			Name
-		</Text>
-	),
+	header: () => <ColumnHeader labelKey="shared.common.name" variant="secondary" />,
 	id: MediaModelOrdering.Name, // TODO (graphql): should this be resovledName?, sorting by `name` is different from sorting by `resolvedName`
 	minSize: 285,
 })
@@ -95,11 +92,7 @@ const pagesColumn = columnHelper.accessor('pages', {
 	),
 	enableGlobalFilter: true,
 	enableSorting: true,
-	header: () => (
-		<Text size="sm" variant="secondary">
-			Pages
-		</Text>
-	),
+	header: () => <ColumnHeader labelKey="shared.common.pages" variant="secondary" />,
 	id: MediaModelOrdering.Pages,
 	size: 60,
 })
@@ -112,11 +105,7 @@ const fileSizeColumn = columnHelper.accessor('size', {
 	),
 	enableGlobalFilter: true,
 	enableSorting: true,
-	header: () => (
-		<Text size="sm" variant="secondary">
-			File Size
-		</Text>
-	),
+	header: () => <ColumnHeader labelKey="shared.sorting.sortField.SIZE" variant="secondary" />,
 	id: MediaModelOrdering.Size,
 	size: 100,
 })
@@ -130,9 +119,10 @@ const extensionColumn = columnHelper.accessor('extension', {
 	enableGlobalFilter: true,
 	enableSorting: true,
 	header: () => (
-		<Text size="sm" variant="secondary">
-			Extension
-		</Text>
+		<ColumnHeader
+			labelKey="webApp.components.filters.form.ExtensionSelect.label"
+			variant="secondary"
+		/>
 	),
 	id: MediaModelOrdering.Extension,
 	size: 90,
@@ -162,11 +152,7 @@ const publishedColumn = columnHelper.accessor(
 		enableGlobalFilter: true,
 		// TODO(sorting): Consider better null/empty handling (e.g., placing nulls last or excluding them when sorting)
 		enableSorting: true,
-		header: () => (
-			<Text size="sm" variant="secondary">
-				Published
-			</Text>
-		),
+		header: () => <ColumnHeader labelKey="shared.bookMetadata.published" variant="secondary" />,
 		id: MediaMetadataModelOrdering.Year,
 	},
 )
@@ -190,9 +176,7 @@ const addedColumn = columnHelper.accessor(
 		enableGlobalFilter: true,
 		enableSorting: true,
 		header: () => (
-			<Text size="sm" variant="secondary">
-				Added
-			</Text>
+			<ColumnHeader labelKey="shared.sorting.sortField.CREATED_AT" variant="secondary" />
 		),
 		id: MediaModelOrdering.CreatedAt,
 	},
@@ -207,11 +191,7 @@ const publisherColumn = columnHelper.accessor(({ metadata }) => metadata?.publis
 	enableGlobalFilter: true,
 	// TODO(relation-ordering): Support order by relation
 	enableSorting: false,
-	header: () => (
-		<Text size="sm" variant="secondary">
-			Publisher
-		</Text>
-	),
+	header: () => <ColumnHeader labelKey="shared.bookMetadata.publisher" variant="secondary" />,
 	id: 'publisher',
 })
 
@@ -224,11 +204,7 @@ const ageRatingColumn = columnHelper.accessor(({ metadata }) => metadata?.ageRat
 	enableGlobalFilter: true,
 	// TODO(relation-ordering): Support order by relation
 	enableSorting: false,
-	header: () => (
-		<Text size="sm" variant="secondary">
-			Age Rating
-		</Text>
-	),
+	header: () => <ColumnHeader labelKey="shared.bookMetadata.ageRating" variant="secondary" />,
 	id: 'age_rating',
 })
 
@@ -237,11 +213,7 @@ const genresColumn = columnHelper.accessor(({ metadata }) => metadata?.genres, {
 	enableGlobalFilter: true,
 	// TODO(relation-ordering): Support order by relation
 	enableSorting: false,
-	header: () => (
-		<Text size="sm" variant="secondary">
-			Genres
-		</Text>
-	),
+	header: () => <ColumnHeader labelKey="shared.bookMetadata.genres" variant="secondary" />,
 	id: 'genres',
 })
 
@@ -254,11 +226,7 @@ const volumeColumn = columnHelper.accessor(({ metadata }) => metadata?.volume, {
 	enableGlobalFilter: true,
 	// TODO(relation-ordering): Support order by relation
 	enableSorting: false,
-	header: () => (
-		<Text size="sm" variant="secondary">
-			Volume
-		</Text>
-	),
+	header: () => <ColumnHeader labelKey="shared.bookMetadata.volume" variant="secondary" />,
 	id: 'volume',
 })
 
@@ -267,11 +235,7 @@ const inkersColumn = columnHelper.accessor(({ metadata }) => metadata?.inkers, {
 	enableGlobalFilter: true,
 	// TODO(relation-ordering): Support order by relation
 	enableSorting: false,
-	header: () => (
-		<Text size="sm" variant="secondary">
-			Inkers
-		</Text>
-	),
+	header: () => <ColumnHeader labelKey="shared.bookMetadata.inkers" variant="secondary" />,
 	id: 'inkers',
 })
 
@@ -280,11 +244,7 @@ const writersColumn = columnHelper.accessor(({ metadata }) => metadata?.writers,
 	enableGlobalFilter: true,
 	// TODO(relation-ordering): Support order by relation
 	enableSorting: false,
-	header: () => (
-		<Text size="sm" variant="secondary">
-			Writers
-		</Text>
-	),
+	header: () => <ColumnHeader labelKey="shared.bookMetadata.writers" variant="secondary" />,
 	id: 'writers',
 })
 
@@ -293,11 +253,7 @@ const pencillersColumn = columnHelper.accessor(({ metadata }) => metadata?.penci
 	enableGlobalFilter: true,
 	// TODO(relation-ordering): Support order by relation
 	enableSorting: false,
-	header: () => (
-		<Text size="sm" variant="secondary">
-			Pencillers
-		</Text>
-	),
+	header: () => <ColumnHeader labelKey="shared.bookMetadata.pencillers" variant="secondary" />,
 	id: 'pencillers',
 })
 
@@ -306,11 +262,7 @@ const coloristsColumn = columnHelper.accessor(({ metadata }) => metadata?.colori
 	enableGlobalFilter: true,
 	// TODO(relation-ordering): Support order by relation
 	enableSorting: false,
-	header: () => (
-		<Text size="sm" variant="secondary">
-			Colorists
-		</Text>
-	),
+	header: () => <ColumnHeader labelKey="shared.bookMetadata.colorists" variant="secondary" />,
 	id: 'colorists',
 })
 
@@ -320,11 +272,7 @@ const letterersColumn = columnHelper.accessor(({ metadata }) => metadata?.letter
 	enableGlobalFilter: true,
 	// TODO(relation-ordering): Support order by relation
 	enableSorting: false,
-	header: () => (
-		<Text size="sm" variant="secondary">
-			Letterers
-		</Text>
-	),
+	header: () => <ColumnHeader labelKey="shared.bookMetadata.letterers" variant="secondary" />,
 	id: 'letterers',
 })
 
@@ -334,11 +282,7 @@ const artistsColumn = columnHelper.accessor(({ metadata }) => metadata?.coverArt
 	enableGlobalFilter: true,
 	// TODO(relation-ordering): Support order by relation
 	enableSorting: false,
-	header: () => (
-		<Text size="sm" variant="secondary">
-			Artists
-		</Text>
-	),
+	header: () => <ColumnHeader labelKey="shared.bookMetadata.coverArtists" variant="secondary" />,
 	id: 'artists',
 })
 
@@ -348,11 +292,7 @@ const charactersColumn = columnHelper.accessor(({ metadata }) => metadata?.chara
 	enableGlobalFilter: true,
 	// TODO(relation-ordering): Support order by relation
 	enableSorting: false,
-	header: () => (
-		<Text size="sm" variant="secondary">
-			Characters
-		</Text>
-	),
+	header: () => <ColumnHeader labelKey="shared.bookMetadata.characters" variant="secondary" />,
 	id: 'characters',
 })
 
@@ -366,11 +306,7 @@ const linksColumn = columnHelper.accessor(({ metadata }) => metadata?.links?.joi
 	enableGlobalFilter: true,
 	// TODO(relation-ordering): Support order by relation
 	enableSorting: false,
-	header: () => (
-		<Text size="sm" variant="secondary">
-			Links
-		</Text>
-	),
+	header: () => <ColumnHeader labelKey="shared.bookMetadata.links" variant="secondary" />,
 	id: 'links',
 })
 

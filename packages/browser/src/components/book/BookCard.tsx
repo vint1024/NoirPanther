@@ -136,7 +136,7 @@ const BookCard = memo(function BookCard({
 		if (isMissing) {
 			return (
 				<Text size="xs" className="text-warning uppercase">
-					File Missing
+					{t('components.book.BookCard.fileMissing')}
 				</Text>
 			)
 		}

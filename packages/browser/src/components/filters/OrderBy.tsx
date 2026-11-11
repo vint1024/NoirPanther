@@ -4,6 +4,8 @@ import { SortAsc } from 'lucide-react'
 import { useState } from 'react'
 import { useMediaMatch } from 'rooks'
 
+import { useTranslate } from '@/hooks/useTranslate'
+
 import { useFilterContext } from './context'
 import { FilterableEntity, OrderByDirection, OrderBySelect } from './form'
 
@@ -11,6 +13,7 @@ type Props = {
 	entity: FilterableEntity
 }
 export default function OrderBy({ entity }: Props) {
+	const { t } = useTranslate()
 	const [isOpen, setIsOpen] = useState(false)
 	const isMobile = useMediaMatch('(max-width: 768px)')
 
@@ -40,7 +43,7 @@ export default function OrderBy({ entity }: Props) {
 					})}
 				>
 					<SortAsc className="mr-1.5 h-4 w-4 text-foreground" />
-					Order By
+					{t('components.filters.form.OrderBySelect.label')}
 				</Button>
 			</Popover.Trigger>
 

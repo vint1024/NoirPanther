@@ -3,6 +3,7 @@ import { FileStatus, SeriesModelOrdering } from '@stump/graphql'
 import { ColumnSort } from '@stump/sdk'
 import { CellContext, ColumnDef, createColumnHelper } from '@tanstack/react-table'
 
+import { ColumnHeader } from '@/components/table/ColumnHeader'
 import { usePaths } from '@/paths'
 
 import CoverImageCell from './CoverImageCell'
@@ -29,9 +30,7 @@ const coverColumn = columnHelper.display({
 	}) => <CoverImageCell url={thumbnail.url} title={resolvedName} />,
 	enableGlobalFilter: true,
 	header: () => (
-		<Text size="sm" variant="secondary">
-			Cover
-		</Text>
+		<ColumnHeader labelKey="webApp.components.explorer.table.FileTable.cover" variant="secondary" />
 	),
 	id: 'cover',
 	size: 0,
@@ -58,11 +57,7 @@ const nameColumn = columnHelper.accessor(({ resolvedName }) => resolvedName, {
 	cell: (ctx) => <NameColumnCell {...ctx} />,
 	enableGlobalFilter: true,
 	enableSorting: true,
-	header: () => (
-		<Text size="sm" variant="secondary">
-			Name
-		</Text>
-	),
+	header: () => <ColumnHeader labelKey="shared.common.name" variant="secondary" />,
 	id: SeriesModelOrdering.Name,
 	minSize: 285,
 })
@@ -76,11 +71,7 @@ const booksCountColumn = columnHelper.accessor((series) => series.mediaCount?.to
 	enableGlobalFilter: true,
 	// TODO(prisma 0.7.0): Support order by relation
 	enableSorting: false,
-	header: () => (
-		<Text size="sm" variant="secondary">
-			Books
-		</Text>
-	),
+	header: () => <ColumnHeader labelKey="shared.common.book_other" variant="secondary" />,
 	id: 'media_count',
 	minSize: 60,
 })
