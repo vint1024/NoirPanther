@@ -3215,6 +3215,15 @@
         "started": "Анализ запущен",
         "failed": "Не удалось запустить анализ"
       },
+      "layoutToggle": {
+        "grid": "Сетка",
+        "table": "Таблица",
+        "gridView": "Сеткой",
+        "tableView": "Таблицей",
+        "configureOrdering": "Настроить сортировку"
+      },
+      "uploadRejected": "Часть файлов не принята — проверьте тип и размер",
+      "locationNotFound": "В книге нет такого места",
       "sidebarBase": {
         "title": "Боковая панель",
         "description": "Боковая панель на телефоне.",

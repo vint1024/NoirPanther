@@ -3,9 +3,11 @@ import { InterfaceLayout } from '@stump/graphql'
 import { LayoutGrid, Table } from 'lucide-react'
 import { useShallow } from 'zustand/react/shallow'
 
+import { useTranslate } from '@/hooks/useTranslate'
 import { useSeriesLayout } from '@/stores/layout'
 
 export default function SeriesExplorationLayout() {
+	const { t } = useTranslate()
 	const { layout, setLayout } = useSeriesLayout(
 		'global',
 		useShallow((state) => ({
@@ -16,7 +18,7 @@ export default function SeriesExplorationLayout() {
 
 	return (
 		<div className="gap-1 flex shrink-0 items-center">
-			<ToolTip content="Grid" size="sm">
+			<ToolTip content={t('components.layoutToggle.grid')} size="sm">
 				<IconButton
 					variant="ghost"
 					size="xs"
@@ -28,7 +30,7 @@ export default function SeriesExplorationLayout() {
 				</IconButton>
 			</ToolTip>
 
-			<ToolTip content="Table" size="sm" align="end">
+			<ToolTip content={t('components.layoutToggle.table')} size="sm" align="end">
 				<IconButton
 					variant="ghost"
 					size="xs"

@@ -23,7 +23,7 @@ export default function TableSearchInput({ onChange }: Props) {
 	/* <div className="relative rounded-md shadow-sm">
 							<input />
 							<DebouncedInput
-								placeholder="Filter"
+								placeholder={t('components.filters.FilterSlideOver.filter')}
 								fullWidth
 								className="pr-12"
 								onInputStop={(value) => handleFilter(value)}

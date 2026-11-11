@@ -121,7 +121,7 @@ export default function JobActionMenu({ job, onInspect }: Props) {
 					]
 				: []),
 			{
-				label: 'Inspect',
+				label: t('scenes.settings.server.users.user-table.UserActionMenu.inspect'),
 				leftIcon: <Database />,
 				onClick: () => onInspect(),
 			},

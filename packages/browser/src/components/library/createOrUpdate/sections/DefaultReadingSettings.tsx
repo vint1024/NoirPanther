@@ -17,10 +17,22 @@ export default function DefaultReadingSettings() {
 					<Label>{t(getKey('imageScaling.label'))}</Label>
 					<NativeSelect
 						options={[
-							{ label: 'Auto', value: 'AUTO' },
-							{ label: 'Height', value: 'HEIGHT' },
-							{ label: 'Width', value: 'WIDTH' },
-							{ label: 'Original', value: 'NONE' },
+							{
+								label: t('components.readers.imageBased.container.ImageScalingSelect.auto'),
+								value: 'AUTO',
+							},
+							{
+								label: t('components.readers.imageBased.container.ImageScalingSelect.height'),
+								value: 'HEIGHT',
+							},
+							{
+								label: t('components.readers.imageBased.container.ImageScalingSelect.width'),
+								value: 'WIDTH',
+							},
+							{
+								label: t('components.readers.imageBased.container.ImageScalingSelect.original'),
+								value: 'NONE',
+							},
 						]}
 						{...form.register('defaultReadingImageScaleFit')}
 					/>
@@ -64,7 +76,10 @@ export default function DefaultReadingSettings() {
 							),
 							value: 'CONTINUOUS_HORIZONTAL',
 						},
-						{ label: 'Paged', value: 'PAGED' },
+						{
+							label: t('components.readers.imageBased.container.ReadingModeSelect.paged'),
+							value: 'PAGED',
+						},
 					]}
 					{...form.register('defaultReadingMode')}
 				/>

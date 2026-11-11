@@ -4,6 +4,8 @@ import { ArrowUpDown } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import { useMediaMatch } from 'rooks'
 
+import { useTranslate } from '@/hooks/useTranslate'
+
 import { OrderingField, useFilterContext } from './context'
 import { FilterableEntity, OrderByDirection, OrderBySelect } from './form'
 
@@ -12,6 +14,7 @@ type Props = {
 }
 
 export default function URLOrdering({ entity }: Props) {
+	const { t } = useTranslate()
 	const [isOpen, setIsOpen] = useState(false)
 	const isMobile = useMediaMatch('(max-width: 768px)')
 	const {
@@ -41,7 +44,11 @@ export default function URLOrdering({ entity }: Props) {
 
 	return (
 		<Popover onOpenChange={setIsOpen} open={isOpen}>
-			<ToolTip content="Configure ordering" size="sm" isDisabled={isOpen}>
+			<ToolTip
+				content={t('components.layoutToggle.configureOrdering')}
+				size="sm"
+				isDisabled={isOpen}
+			>
 				<Popover.Trigger asChild>
 					<IconButton variant="ghost" size="sm" className="hover:bg-accent">
 						<ArrowUpDown className="h-4 w-4" />

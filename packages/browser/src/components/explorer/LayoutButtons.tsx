@@ -1,14 +1,17 @@
 import { cn, IconButton, ToolTip } from '@stump/components'
 import { Grid2X2, Table } from 'lucide-react'
 
+import { useTranslate } from '@/hooks/useTranslate'
+
 import { useFileExplorerContext } from './context'
 
 export default function LayoutButtons() {
+	const { t } = useTranslate()
 	const { layout, setLayout } = useFileExplorerContext()
 
 	return (
 		<div className="gap-0.5 flex shrink-0 items-center">
-			<ToolTip content="Grid view" align="end">
+			<ToolTip content={t('components.layoutToggle.gridView')} align="end">
 				<IconButton
 					variant="ghost"
 					size="sm"
@@ -24,7 +27,7 @@ export default function LayoutButtons() {
 				</IconButton>
 			</ToolTip>
 
-			<ToolTip content="Table view" align="end">
+			<ToolTip content={t('components.layoutToggle.tableView')} align="end">
 				<IconButton
 					variant="ghost"
 					size="sm"

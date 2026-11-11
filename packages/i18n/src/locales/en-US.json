@@ -3211,6 +3211,15 @@
         "started": "Analysis started",
         "failed": "Failed to start analysis"
       },
+      "layoutToggle": {
+        "grid": "Grid",
+        "table": "Table",
+        "gridView": "Grid view",
+        "tableView": "Table view",
+        "configureOrdering": "Configure ordering"
+      },
+      "uploadRejected": "Some files were rejected. Please check the file type and size",
+      "locationNotFound": "Could not find that location in the publication",
       "sidebarBase": {
         "title": "Sidebar",
         "description": "Displays the mobile sidebar.",

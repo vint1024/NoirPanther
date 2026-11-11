@@ -681,9 +681,9 @@ export default function ReadiumWebReader({ id, isIncognito }: Props) {
 				return
 			}
 
-			toast.error('Could not find that location in the publication')
+			toast.error(t('components.locationNotFound'))
 		},
-		[api, opened],
+		[api, opened, t],
 	)
 
 	const jumpToSection = useCallback(

@@ -2,15 +2,18 @@ import { IconButton, ToolTip } from '@stump/components'
 import { InterfaceLayout } from '@stump/graphql'
 import { LayoutGrid, Table } from 'lucide-react'
 
+import { useTranslate } from '@/hooks/useTranslate'
+
 type Props = {
 	layout: InterfaceLayout
 	setLayout: (layout: InterfaceLayout) => void
 }
 
 export default function TableOrGridLayout({ layout, setLayout }: Props) {
+	const { t } = useTranslate()
 	return (
 		<div className="gap-1 flex shrink-0 items-center">
-			<ToolTip content="Grid" size="sm">
+			<ToolTip content={t('components.layoutToggle.grid')} size="sm">
 				<IconButton
 					variant="ghost"
 					size="sm"
@@ -22,7 +25,7 @@ export default function TableOrGridLayout({ layout, setLayout }: Props) {
 				</IconButton>
 			</ToolTip>
 
-			<ToolTip content="Table" size="sm" align="end">
+			<ToolTip content={t('components.layoutToggle.table')} size="sm" align="end">
 				<IconButton
 					variant="ghost"
 					size="sm"

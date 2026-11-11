@@ -96,7 +96,11 @@ export function EditProviderDialog({ provider: fragmentRef }: Props) {
 
 	return (
 		<>
-			<ToolTip content="Edit provider" align="end" size="xs">
+			<ToolTip
+				content={t('settingsScene.server/metadataIntegrations.editDialog.tooltip')}
+				align="end"
+				size="xs"
+			>
 				<Button
 					onClick={() => setIsEditDialogOpen(true)}
 					size="icon"

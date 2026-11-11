@@ -48,6 +48,7 @@ export type PersistedLog = PersistedLogsQuery['logs']['nodes'][number]
 
 export default function PersistedLogsTable() {
 	const { t } = useTranslate()
+	const columns = useMemo(() => createColumns(t), [t])
 
 	const [search] = useSearchParams()
 	const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 })
@@ -138,7 +139,8 @@ export default function PersistedLogsTable() {
 const LOCALE_BASE = 'settingsScene.server/logs.sections.persistedLogs.table'
 
 const columnHelper = createColumnHelper<PersistedLog>()
-export const columns = [
+// The column headers are translated, so the columns are built with the UI's `t`
+export const createColumns = (t: (key: string) => string) => [
 	columnHelper.accessor('timestamp', {
 		id: LogModelOrdering.Timestamp,
 		cell: ({
@@ -158,7 +160,7 @@ export const columns = [
 			</Text>
 		),
 		enableSorting: true,
-		header: 'Time',
+		header: t('scenes.settings.server.logs.persistedLogs.PersistedLogsTable.time'),
 		sortingFn: ({ original: a }, { original: b }) => {
 			return isBefore(new Date(a.timestamp), new Date(b.timestamp)) ? -1 : 1
 		},
@@ -171,7 +173,7 @@ export const columns = [
 			},
 		}) => <LogLevelBadge level={level} />,
 		enableSorting: true,
-		header: 'Level',
+		header: t('scenes.settings.server.logs.persistedLogs.PersistedLogsTable.level'),
 		size: 75,
 		sortingFn: ({ original: a }, { original: b }) => {
 			const levels = ['error', 'warn', 'info', 'debug']
@@ -185,7 +187,7 @@ export const columns = [
 				original: { message },
 			},
 		}) => <Text size="xs">{message}</Text>,
-		header: 'Message',
+		header: t('scenes.settings.server.logs.persistedLogs.PersistedLogsTable.message'),
 		size: 300,
 	}),
 	columnHelper.accessor('jobId', {
@@ -202,7 +204,7 @@ export const columns = [
 					</Text>
 				</ToolTip>
 			) : null,
-		header: 'Job ID',
+		header: t('scenes.settings.server.logs.persistedLogs.PersistedLogsTable.jobId'),
 		size: 150,
 	}),
 ]

@@ -11,7 +11,7 @@ import { CreateOrUpdateUserSchema } from './schema'
 
 export default function UserPermissionsTable() {
 	const paths = usePaths()
-	const { t } = useTranslate()
+	const { t, translate } = useTranslate()
 
 	const form = useFormContext<CreateOrUpdateUserSchema>()
 
@@ -110,11 +110,11 @@ export default function UserPermissionsTable() {
 			}),
 			columnHelper.display({
 				id: 'enabled',
-				header: 'Enabled',
+				header: translate('shared.common.enabled'),
 				cell: () => null, // We handle this in the custom rendering
 			}),
 		],
-		[t],
+		[t, translate],
 	)
 
 	const table = useReactTable({
