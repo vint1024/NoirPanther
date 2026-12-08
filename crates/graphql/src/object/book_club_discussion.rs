@@ -57,8 +57,11 @@ impl BookClubDiscussion {
 
 				if let Some(ref book_entity_id) = book.book_entity_id {
 					let AuthContext { user, .. } = ctx.data::<AuthContext>()?;
+					// NoirPanther: no join of media_metadata here — `find_for_user` has already
+					// made it, and PostgreSQL refuses a table named twice ("table name
+					// "media_metadata" specified more than once"): the query failed there for
+					// every discussion of a library book, and with it a club's whole list
 					let record = media::Entity::find_for_user(user)
-						.left_join(media_metadata::Entity)
 						.select_only()
 						.column(media::Column::Name)
 						.column(media_metadata::Column::Title)

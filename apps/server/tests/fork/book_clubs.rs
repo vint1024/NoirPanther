@@ -1,10 +1,11 @@
 use chrono::Utc;
 use models::{
-	entity::{book_club, book_club_member},
+	entity::{book_club, book_club_book, book_club_discussion, book_club_member},
 	shared::{book_club::BookClubMemberRole, enums::UserPermission},
 };
 use sea_orm::{ActiveValue, ColumnTrait, EntityTrait, QueryFilter};
 use serde_json::{Value, json};
+use tests::fake_data;
 
 use crate::common::{
 	TestApp,
@@ -209,6 +210,89 @@ async fn the_paged_club_queries_need_the_club_permission() {
 			"{name} refused the server owner: {allowed:#}"
 		);
 	}
+}
+
+/// A discussion about a library book is named after that book. The lookup went through
+/// `find_for_user` — which joins the book's metadata — and then joined the metadata again;
+/// PostgreSQL refuses a table named twice, so there the query failed, and with it the club's whole
+/// list of discussions (the app showed "No discussions yet"). SQLite, where this suite usually
+/// runs, did not mind: run it with `TEST_DATABASE_URL` to see what this guards.
+#[tokio::test]
+async fn a_discussion_about_a_library_book_is_named_after_it() {
+	let app = TestApp::new_with_default_user().await;
+	let db = app.conn();
+	setup_club_with_members(&app, 0).await;
+
+	let library = fake_data::Library {
+		id: Some("club_library".to_string()),
+		name: Some("Club".to_string()),
+		..Default::default()
+	}
+	.insert(db)
+	.await;
+	let series = fake_data::Series {
+		id: Some("club_series".to_string()),
+		name: Some("Club".to_string()),
+		library_id: Some(library.id.clone()),
+		..Default::default()
+	}
+	.insert(db)
+	.await;
+	fake_data::Media {
+		series_id: series.id.clone(),
+		id: Some("club_read".to_string()),
+		name: Some("The book the club reads".to_string()),
+		pages: Some(10),
+		..Default::default()
+	}
+	.insert(db)
+	.await;
+
+	book_club_book::Entity::insert(book_club_book::ActiveModel {
+		id: ActiveValue::Set("club_book".to_string()),
+		position: ActiveValue::Set(1),
+		// no title of its own: a book picked from the library takes the library's
+		book_entity_id: ActiveValue::Set(Some("club_read".to_string())),
+		book_club_id: ActiveValue::Set(CLUB_ID.to_string()),
+		added_at: ActiveValue::Set(Utc::now().into()),
+		..Default::default()
+	})
+	.exec(db)
+	.await
+	.expect("club book insert");
+	book_club_discussion::Entity::insert(book_club_discussion::ActiveModel {
+		id: ActiveValue::Set("club_discussion".to_string()),
+		is_locked: ActiveValue::Set(false),
+		is_archived: ActiveValue::Set(false),
+		is_pinned: ActiveValue::Set(false),
+		book_club_book_id: ActiveValue::Set(Some("club_book".to_string())),
+		book_club_id: ActiveValue::Set(CLUB_ID.to_string()),
+		created_at: ActiveValue::Set(Utc::now().into()),
+		..Default::default()
+	})
+	.exec(db)
+	.await
+	.expect("discussion insert");
+
+	let response = app
+		.execute_gql(
+			r#"query Q($id: ID!) {
+				bookClubDiscussionsPaginated(bookClubId: $id, pagination: { limit: 5 }) {
+					nodes { id displayName }
+				}
+			}"#,
+			Some(json!({ "id": CLUB_ID })),
+		)
+		.await;
+	assert!(
+		response.get("errors").is_none(),
+		"the discussions did not load: {response:#}"
+	);
+	let nodes = response["data"]["bookClubDiscussionsPaginated"]["nodes"]
+		.as_array()
+		.expect("nodes");
+	assert_eq!(nodes.len(), 1, "{response:#}");
+	assert_eq!(nodes[0]["displayName"], "The book the club reads");
 }
 
 const CONSENT_CLUB: &str = "consent_club";
