@@ -150,6 +150,67 @@ async fn an_outsider_cannot_page_through_a_private_clubs_members() {
 	);
 }
 
+/// Upstream 0.1.13 closed the club API to people without `ACCESS_BOOK_CLUB`. The fork's own paged
+/// queries sit next to upstream's and must be closed the same way — a new upstream guard does not
+/// reach code upstream does not have, so a merge can leave these three open without a conflict.
+#[tokio::test]
+async fn the_paged_club_queries_need_the_club_permission() {
+	let app = TestApp::new_with_default_user().await;
+	setup_club_with_members(&app, 1).await;
+
+	// a member of the (public) club whose permission was never granted
+	let member = CreateTestUser {
+		username: "no-club-permission".to_string(),
+		password: "password".to_string(),
+		permissions: vec![],
+		..Default::default()
+	}
+	.insert(&app)
+	.await;
+	book_club_member::Entity::insert(book_club_member::ActiveModel {
+		id: ActiveValue::Set("member_without_permission".to_string()),
+		hide_progress: ActiveValue::Set(false),
+		role: ActiveValue::Set(BookClubMemberRole::Member),
+		joined_at: ActiveValue::Set(Utc::now().into()),
+		user_id: ActiveValue::Set(member.id.clone()),
+		book_club_id: ActiveValue::Set(CLUB_ID.to_string()),
+		..Default::default()
+	})
+	.exec(app.conn())
+	.await
+	.expect("member insert");
+
+	for (name, query) in [
+		(
+			"bookClubMembers",
+			r#"query Q($id: ID!) { bookClubMembers(bookClubId: $id, pagination: { limit: 5 }) { nodes { id } } }"#,
+		),
+		(
+			"bookClubPreviousBooks",
+			r#"query Q($id: ID!) { bookClubPreviousBooks(bookClubId: $id, pagination: { limit: 5 }) { nodes { id } } }"#,
+		),
+		(
+			"bookClubDiscussionsPaginated",
+			r#"query Q($id: ID!) { bookClubDiscussionsPaginated(bookClubId: $id, pagination: { limit: 5 }) { nodes { id } } }"#,
+		),
+	] {
+		let response = app
+			.execute_gql_with_token(query, Some(json!({ "id": CLUB_ID })), &member.token)
+			.await;
+		assert!(
+			response.get("errors").is_some(),
+			"{name} answered someone without ACCESS_BOOK_CLUB: {response:#}"
+		);
+
+		// the server owner gets through, so the refusal above is the guard's, not a broken query
+		let allowed = app.execute_gql(query, Some(json!({ "id": CLUB_ID }))).await;
+		assert!(
+			allowed.get("errors").is_none(),
+			"{name} refused the server owner: {allowed:#}"
+		);
+	}
+}
+
 const CONSENT_CLUB: &str = "consent_club";
 
 struct ConsentClub {
