@@ -47,7 +47,7 @@ Registry — no login required:
 | ---------------------------------------- | --------------------------------------------------------------- |
 | `ghcr.io/vint1024/noirpanther:latest`    | the newest release                                              |
 | `ghcr.io/vint1024/noirpanther:0.1.14`    | the newest fork revision built on Stump 0.1.14                  |
-| `ghcr.io/vint1024/noirpanther:0.1.14-r1` | exactly this release (pinned — updates only when you change it) |
+| `ghcr.io/vint1024/noirpanther:0.1.14-r2` | exactly this release (pinned — updates only when you change it) |
 
 ### With the built-in SQLite database
 
