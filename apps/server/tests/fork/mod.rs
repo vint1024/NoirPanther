@@ -7,6 +7,7 @@ mod offline;
 mod offline_crypto;
 mod on_deck;
 mod reading_direction;
+mod reading_stats;
 mod reading_status;
 mod search;
 mod series_deletion;
