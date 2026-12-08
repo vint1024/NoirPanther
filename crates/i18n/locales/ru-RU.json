@@ -1,0 +1,49 @@
+{
+	"opds": {
+		"catalog": "Каталог OPDS NoirPanther",
+		"catalogV2": "Каталог OPDS 2.0 NoirPanther",
+		"keepReading": {
+			"title": "Продолжить чтение",
+			"description": "Книги, которые вы сейчас читаете"
+		},
+		"allSeries": {
+			"title": "Все серии",
+			"description": "Просмотр по сериям"
+		},
+		"latestSeries": {
+			"title": "Новые серии",
+			"description": "Недавно добавленные серии"
+		},
+		"allLibraries": {
+			"title": "Все библиотеки",
+			"description": "Просмотр по библиотекам"
+		},
+		"allBooks": {
+			"title": "Все книги",
+			"description": "Просмотр всех книг"
+		},
+		"latestBooks": {
+			"title": "Новые книги",
+			"description": "Недавно добавленные книги"
+		},
+		"searchResults": "Результаты поиска",
+		"keepReadingFeed": "Продолжить чтение",
+		"allSeriesFeed": "Все серии",
+		"latestSeriesFeed": "Новые серии",
+		"allBooksFeed": "Все книги",
+		"latestBooksFeed": "Новые книги",
+		"libraries": "Библиотеки",
+		"series": "Серии",
+		"books": "Книги",
+		"currentlyReading": "Читаю сейчас",
+		"browseLibraries": "Библиотеки",
+		"browseSeries": "Серии",
+		"browseBooks": "Книги",
+		"libraryBooksAll": "Книги библиотеки — все",
+		"libraryBooksLatest": "Книги библиотеки — новые",
+		"librarySeries": "Серии библиотеки",
+		"seriesSuffix": "— серии",
+		"seriesFallbackPrefix": "Серия ",
+		"search": "Поиск"
+	}
+}

@@ -1,14 +1,14 @@
 use chrono::Utc;
 use models::{
 	entity::{book_club, book_club_member},
-	shared::book_club::BookClubMemberRole,
+	shared::{book_club::BookClubMemberRole, enums::UserPermission},
 };
 use sea_orm::{ActiveValue, ColumnTrait, EntityTrait, QueryFilter};
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use crate::common::{
-	account::{CreateTestUser, TestUser},
 	TestApp,
+	account::{CreateTestUser, TestUser},
 };
 
 const CLUB_ID: &str = "big_club";
@@ -31,6 +31,8 @@ async fn setup_club_with_members(app: &TestApp, members: usize) -> Vec<String> {
 		let user = CreateTestUser {
 			username: format!("clubber-{i}"),
 			password: "password".to_string(),
+			// upstream 0.1.13 closed the club API to people without this permission
+			permissions: vec![UserPermission::AccessBookClub],
 			..Default::default()
 		}
 		.insert(app)
@@ -125,6 +127,8 @@ async fn an_outsider_cannot_page_through_a_private_clubs_members() {
 	let outsider = CreateTestUser {
 		username: "outsider".to_string(),
 		password: "password".to_string(),
+		// has the clubs feature, is simply not in this club
+		permissions: vec![UserPermission::AccessBookClub],
 		..Default::default()
 	}
 	.insert(&app)
@@ -177,6 +181,8 @@ async fn setup_consent_club(app: &TestApp) -> ConsentClub {
 		let user = CreateTestUser {
 			username: name.to_string(),
 			password: "password".to_string(),
+			// upstream 0.1.13 closed the club API to people without this permission
+			permissions: vec![UserPermission::AccessBookClub],
 			..Default::default()
 		}
 		.insert(app)

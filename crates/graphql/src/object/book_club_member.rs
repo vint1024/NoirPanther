@@ -1,5 +1,5 @@
 use async_graphql::{
-	dataloader::DataLoader, ComplexObject, Context, Result, SimpleObject,
+	ComplexObject, Context, Result, SimpleObject, dataloader::DataLoader,
 };
 use models::{entity::book_club_member, shared::book_club::BookClubMemberRole};
 

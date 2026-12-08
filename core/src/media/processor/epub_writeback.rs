@@ -14,10 +14,10 @@ use std::{
 
 use models::entity::media_metadata;
 use quick_xml::{
-	events::{BytesEnd, BytesStart, BytesText, Event},
 	Reader, Writer,
+	events::{BytesEnd, BytesStart, BytesText, Event},
 };
-use zip::{write::SimpleFileOptions, CompressionMethod, ZipArchive, ZipWriter};
+use zip::{CompressionMethod, ZipArchive, ZipWriter, write::SimpleFileOptions};
 
 use crate::media::processor::error::MediaProcessorError;
 
@@ -426,7 +426,7 @@ mod tests {
 	use super::*;
 	use crate::media::{
 		fixtures::get_test_epub_path,
-		processor::{epub::EpubProcessor, MediaProcessor},
+		processor::{MediaProcessor, epub::EpubProcessor},
 	};
 
 	fn temp_copy_of_fixture(test_name: &str) -> PathBuf {

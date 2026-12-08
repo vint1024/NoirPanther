@@ -13,11 +13,11 @@ use std::{
 };
 
 use sea_orm::{
+	DatabaseConnection, DbErr, RuntimeErr, SqlxSqliteConnector,
 	sqlx::{
 		self,
 		sqlite::{SqliteConnectOptions, SqlitePoolOptions},
 	},
-	DatabaseConnection, DbErr, RuntimeErr, SqlxSqliteConnector,
 };
 
 /// `lower()` folds ASCII only; `ulower()` is registered by [`connect_sqlite`]

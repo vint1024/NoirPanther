@@ -56,3 +56,5 @@ lcov.info
 tarpaulin-report.html
 .db-backups/
 .build-logs/
+
+storybook-static

@@ -6,7 +6,7 @@ use sea_orm::{ActiveModelTrait, ActiveValue, EntityTrait, IntoActiveModel};
 use tests::fake_data;
 
 use crate::common::{
-	account::CreateTestUser, series::setup_single_series_with_n_books, TestApp,
+	TestApp, account::CreateTestUser, series::setup_single_series_with_n_books,
 };
 
 /// Point a book at the repository's EPUB fixture. Nothing here writes to it.

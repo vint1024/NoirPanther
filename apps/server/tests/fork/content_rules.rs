@@ -7,7 +7,7 @@ use serde_json::json;
 use tests::fake_data;
 
 use crate::common::{
-	account::CreateTestUser, series::setup_single_series_with_n_books, TestApp,
+	TestApp, account::CreateTestUser, series::setup_single_series_with_n_books,
 };
 
 /// A3/A31: a rule hides matching books from a user — books, not just series. The v0.1.7 merge

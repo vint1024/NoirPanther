@@ -4515,6 +4515,10 @@
       "overview": "Обзор",
       "page": "Страница",
       "pages": "Страницы",
+      "pagesCount_one": "{{count}} страница",
+      "pagesCount_other": "{{count}} страницы",
+      "pagesCount_few": "{{count}} страницы",
+      "pagesCount_many": "{{count}} страниц",
       "pageXOfY": "Страница {{current}} из {{total}}",
       "pageX": "Страница {{current}}",
       "password": "Пароль",
@@ -4985,6 +4989,13 @@
         "books_other": "По {{count}} книгам",
         "books_few": "По {{count}} книгам",
         "books_many": "По {{count}} книгам"
+      },
+      "rangeLabel": "Период",
+      "loadError": "Не удалось загрузить статистику чтения",
+      "emptyState": {
+        "title": "Чтения пока нет",
+        "descriptionNoReadingHistory": "Статистика появится здесь, когда вы начнёте читать. Откройте книгу, чтобы начать",
+        "descriptionNoActivityInRange": "За этот период вы ничего не читали. Выберите другой период"
       }
     },
     "errors": {

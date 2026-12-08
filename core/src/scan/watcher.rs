@@ -1,4 +1,4 @@
-use crate::{job::StumpJob, CoreError, CoreResult};
+use crate::{CoreError, CoreResult, job::StumpJob};
 use apalis::prelude::MemoryStorage;
 use async_trait::async_trait;
 use models::entity::{job, library, library_config, library_path};
@@ -9,9 +9,9 @@ use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
-use tokio::sync::mpsc::error::SendError;
-use tokio::sync::mpsc::{unbounded_channel, UnboundedReceiver, UnboundedSender};
 use tokio::sync::Mutex;
+use tokio::sync::mpsc::error::SendError;
+use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum LibraryWatcherCommand {
@@ -514,33 +514,19 @@ mod tests {
 		let libraries = create_test_libraries(tmp_dir.to_string_lossy().to_string());
 
 		let mut mock_objs = create_mock_library(libraries).await.unwrap();
-
-		assert!(mock_objs
-			.library_watcher
-			.add_watcher(tmp_dir.clone())
-			.await
-			.is_ok());
 		let new_file = tmp_dir.join("new_file");
-		assert!(mock_objs
-			.sender
-			.send(LibraryWatcherCommand::ChangedFiles(vec![new_file.clone()]))
-			.is_ok());
+		assert!(
+			mock_objs
+				.sender
+				.send(LibraryWatcherCommand::ChangedFiles(vec![new_file.clone()]))
+				.is_ok()
+		);
 
-		// Wait for the background thread to trigger the flush, then for the job to
-		// be submitted. A fixed sleep is too brittle: on macOS each notify
-		// FSEvents `.watch()` call blocks the listener task for ~400ms, so the two
-		// AddWatcher commands ahead of our ChangedFiles can push the flush well past
-		// any short deadline (on Linux/inotify watch() is ~instant). Poll instead.
-		let deadline = std::time::Instant::now() + Duration::from_secs(5);
-		let (id, path) = loop {
-			match mock_objs.jobs_receiver.try_recv() {
-				Ok(job) => break job,
-				Err(_) if std::time::Instant::now() < deadline => {
-					tokio::time::sleep(Duration::from_millis(10)).await;
-				},
-				Err(e) => panic!("Expected a job: {e:?}"),
-			}
-		};
+		let (id, path) =
+			tokio::time::timeout(Duration::from_secs(1), mock_objs.jobs_receiver.recv())
+				.await
+				.expect("Timed out waiting for the library scan job")
+				.expect("Job channel closed");
 		assert_eq!(id, "42");
 		assert_eq!(path, tmp_dir.to_string_lossy().to_string());
 	}
@@ -553,23 +539,29 @@ mod tests {
 
 		let mock_objs = create_mock_library(libraries).await.unwrap();
 
-		assert!(mock_objs
-			.library_watcher
-			.add_watcher(tmp_dir.clone())
-			.await
-			.is_ok());
-		assert!(mock_objs
-			.library_watcher
-			.remove_watcher(tmp_dir.clone())
-			.await
-			.is_ok());
+		assert!(
+			mock_objs
+				.library_watcher
+				.add_watcher(tmp_dir.clone())
+				.await
+				.is_ok()
+		);
+		assert!(
+			mock_objs
+				.library_watcher
+				.remove_watcher(tmp_dir.clone())
+				.await
+				.is_ok()
+		);
 
 		// try removing again
-		assert!(mock_objs
-			.library_watcher
-			.remove_watcher(tmp_dir.clone())
-			.await
-			.is_ok());
+		assert!(
+			mock_objs
+				.library_watcher
+				.remove_watcher(tmp_dir.clone())
+				.await
+				.is_ok()
+		);
 	}
 
 	#[tokio::test]
@@ -579,16 +571,20 @@ mod tests {
 		let libraries = create_test_libraries(tmp_dir.to_string_lossy().to_string());
 
 		let mock_objs = create_mock_library(libraries).await.unwrap();
-		assert!(mock_objs
-			.library_watcher
-			.add_watcher(tmp_dir.clone())
-			.await
-			.is_ok());
-		assert!(mock_objs
-			.library_watcher
-			.add_watcher(tmp_dir.clone())
-			.await
-			.is_ok());
+		assert!(
+			mock_objs
+				.library_watcher
+				.add_watcher(tmp_dir.clone())
+				.await
+				.is_ok()
+		);
+		assert!(
+			mock_objs
+				.library_watcher
+				.add_watcher(tmp_dir.clone())
+				.await
+				.is_ok()
+		);
 	}
 
 	#[tokio::test]
@@ -599,16 +595,20 @@ mod tests {
 
 		let mock_objs = create_mock_library(libraries).await.unwrap();
 
-		assert!(mock_objs
-			.library_watcher
-			.add_watcher(tmp_dir.clone())
-			.await
-			.is_ok());
+		assert!(
+			mock_objs
+				.library_watcher
+				.add_watcher(tmp_dir.clone())
+				.await
+				.is_ok()
+		);
 		let new_file = tmp_dir.join("new_file");
-		assert!(mock_objs
-			.sender
-			.send(LibraryWatcherCommand::ChangedFiles(vec![new_file.clone()]))
-			.is_ok());
+		assert!(
+			mock_objs
+				.sender
+				.send(LibraryWatcherCommand::ChangedFiles(vec![new_file.clone()]))
+				.is_ok()
+		);
 		assert!(mock_objs.library_watcher.stop().await.is_ok());
 	}
 
@@ -622,13 +622,15 @@ mod tests {
 
 		let mut mock_objs = create_mock_library(libraries).await.unwrap();
 
-		assert!(LibraryWatcher::start_jobs(
-			&mock_objs.library_watcher.library_provider,
-			&mock_objs.library_watcher.job_submitter,
-			paths,
-		)
-		.await
-		.is_ok());
+		assert!(
+			LibraryWatcher::start_jobs(
+				&mock_objs.library_watcher.library_provider,
+				&mock_objs.library_watcher.job_submitter,
+				paths,
+			)
+			.await
+			.is_ok()
+		);
 
 		let (id, path) = mock_objs.jobs_receiver.try_recv().expect("Expected a job");
 		assert_eq!(id, "42");
@@ -646,13 +648,15 @@ mod tests {
 
 		let mut mock_objs = create_mock_library(libraries).await.unwrap();
 
-		assert!(LibraryWatcher::start_jobs(
-			&mock_objs.library_watcher.library_provider,
-			&mock_objs.library_watcher.job_submitter,
-			bad_paths,
-		)
-		.await
-		.is_ok());
+		assert!(
+			LibraryWatcher::start_jobs(
+				&mock_objs.library_watcher.library_provider,
+				&mock_objs.library_watcher.job_submitter,
+				bad_paths,
+			)
+			.await
+			.is_ok()
+		);
 
 		assert_eq!(
 			mock_objs.jobs_receiver.try_recv().unwrap_err(),

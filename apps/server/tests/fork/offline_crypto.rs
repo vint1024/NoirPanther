@@ -1,11 +1,11 @@
 use std::path::PathBuf;
 
-use aes_gcm::{aead::Aead, Aes256Gcm, KeyInit, Nonce};
+use aes_gcm::{Aes256Gcm, KeyInit, Nonce, aead::Aead};
 use base64::Engine;
 use hkdf::Hkdf;
 use models::{entity::media, shared::enums::UserPermission};
 use p256::{
-	ecdh::diffie_hellman, elliptic_curve::sec1::ToEncodedPoint, PublicKey, SecretKey,
+	PublicKey, SecretKey, ecdh::diffie_hellman, elliptic_curve::sec1::ToEncodedPoint,
 };
 use sea_orm::{ActiveModelTrait, ActiveValue, IntoActiveModel};
 use serde_json::json;
@@ -13,7 +13,7 @@ use sha2::Sha256;
 use tests::fake_data;
 
 use crate::common::{
-	account::CreateTestUser, series::setup_single_series_with_n_books, TestApp,
+	TestApp, account::CreateTestUser, series::setup_single_series_with_n_books,
 };
 
 /// Must match `apps/server/src/utils/offline_crypto.rs` — and, more importantly, the Swift client

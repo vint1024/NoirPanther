@@ -5,9 +5,9 @@ use models::{
 	shared::enums::{FileStatus, LibraryType, ReadingStatus},
 };
 use sea_orm::{
+	ColumnTrait, Condition, ExprTrait, Value,
 	prelude::DateTimeWithTimeZone,
 	sea_query::{Alias, Expr, Func, FunctionCall},
-	ColumnTrait, Condition, ExprTrait, Value,
 };
 use serde::{Deserialize, Serialize};
 
@@ -132,7 +132,7 @@ mod string_filter_tests {
 	use super::*;
 	use models::entity::media;
 	use sea_orm::{
-		sea_query::SqliteQueryBuilder, EntityTrait, QueryFilter, QuerySelect, QueryTrait,
+		EntityTrait, QueryFilter, QuerySelect, QueryTrait, sea_query::SqliteQueryBuilder,
 	};
 
 	fn render(filter: StringLikeFilter<String>) -> String {
@@ -269,7 +269,7 @@ mod tests {
 	use super::*;
 	use models::entity::media;
 	use pretty_assertions::assert_eq;
-	use sea_orm::{prelude::*, sea_query::SqliteQueryBuilder, QuerySelect, QueryTrait};
+	use sea_orm::{QuerySelect, QueryTrait, prelude::*, sea_query::SqliteQueryBuilder};
 
 	#[test]
 	fn test_string_like_any_of() {

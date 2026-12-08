@@ -4,7 +4,7 @@ use serde_json::json;
 use tests::fake_data;
 
 use crate::common::{
-	account::CreateTestUser, series::setup_single_series_with_n_books, TestApp,
+	TestApp, account::CreateTestUser, series::setup_single_series_with_n_books,
 };
 
 /// A16: upstream can only clean a whole library; this fork can delete one series — the way out

@@ -1,17 +1,17 @@
 use async_graphql::SimpleObject;
 use chrono::Utc;
 use sea_orm::{
+	ActiveValue, Condition, DbBackend, DeriveEntityModel, ExprTrait, FromJsonQueryResult,
+	FromQueryResult, JoinType, QueryOrder, QuerySelect, RelationDef,
 	entity::prelude::*,
 	prelude::async_trait::async_trait,
 	sea_query::{Alias, ConditionType, Query, SelectStatement},
-	ActiveValue, Condition, DbBackend, DeriveEntityModel, ExprTrait, FromJsonQueryResult,
-	FromQueryResult, JoinType, QueryOrder, QuerySelect, RelationDef,
 };
 use serde::{Deserialize, Serialize};
 
 use crate::{
 	entity::reading_device,
-	prefixer::{parse_query_to_model, parse_query_to_model_optional, Prefixer},
+	prefixer::{Prefixer, parse_query_to_model, parse_query_to_model_optional},
 	shared::{enums::ReadingStatus, readium::ReadiumLocator},
 };
 
@@ -132,9 +132,7 @@ pub struct ModelWithDevice {
 /// `device_ids = id` itself is `json = text`, an error on PostgreSQL.)
 pub fn device_join(backend: DbBackend) -> RelationDef {
 	let first_device_matches = match backend {
-		DbBackend::Postgres => {
-			"reading_sessions.device_ids->>0 = reading_devices.id"
-		},
+		DbBackend::Postgres => "reading_sessions.device_ids->>0 = reading_devices.id",
 		DbBackend::MySql => {
 			"JSON_UNQUOTE(JSON_EXTRACT(reading_sessions.device_ids, '$[0]')) = reading_devices.id"
 		},

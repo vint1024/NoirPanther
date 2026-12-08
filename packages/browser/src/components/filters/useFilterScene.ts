@@ -20,6 +20,8 @@ type UseFilterSceneOptions = {
 	persistedOrdering?: Ordering
 	setPersistedOrdering?: (ordering: Ordering) => void
 	defaultOrdering?: Ordering
+	persistedPageSize?: number
+	setPersistedPageSize?: (pageSize: number) => void
 }
 
 export const SERIES_POSITION_ORDERING: Ordering = {
@@ -160,6 +162,8 @@ export function useFilterScene({
 	persistedOrdering,
 	setPersistedOrdering,
 	defaultOrdering,
+	persistedPageSize,
+	setPersistedPageSize,
 }: UseFilterSceneOptions = {}): Return {
 	const [searchParams, setSearchParams] = useSearchParams()
 	// Seed from the URL so a search arriving via link / quick search (`?search=…`) shows
@@ -207,9 +211,9 @@ export function useFilterScene({
 			page: searchParams.get('page') ? parseInt(searchParams.get('page') as string) : 1,
 			pageSize: searchParams.get('pageSize')
 				? parseInt(searchParams.get('pageSize') as string)
-				: defaultPageSize,
+				: (persistedPageSize ?? defaultPageSize),
 		}),
-		[searchParams, defaultPageSize],
+		[searchParams, persistedPageSize, defaultPageSize],
 	)
 
 	const setOrdering = useCallback(
@@ -238,6 +242,17 @@ export function useFilterScene({
 			})
 		},
 		[setSearchParams],
+	)
+
+	const setPageSize = useCallback(
+		(pageSize: number) => {
+			setPersistedPageSize?.(pageSize)
+			setSearchParams((prev) => {
+				prev.set('pageSize', pageSize.toString())
+				return prev
+			})
+		},
+		[setSearchParams, setPersistedPageSize],
 	)
 
 	/**
@@ -295,6 +310,7 @@ export function useFilterScene({
 		setFilters: handleSetFilters,
 		setOrdering,
 		setPage,
+		setPageSize,
 	}
 }
 

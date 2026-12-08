@@ -1,19 +1,19 @@
-use async_graphql::{Context, Object, Result, ID};
+use async_graphql::{Context, ID, Object, Result};
 use chrono::Utc;
 use models::{
 	entity::{favorite_series, library, library_config, media, series, series_merge},
 	shared::enums::{FileStatus, UserPermission},
 };
 use sea_orm::{
-	prelude::*,
-	sea_query::{LikeExpr, OnConflict, Query},
 	ActiveValue::Set,
 	ExprTrait, TransactionTrait,
+	prelude::*,
+	sea_query::{LikeExpr, OnConflict, Query},
 };
 use stump_core::{
 	image::{
-		bump_series_thumbnail_fallbacks, generate_thumbnail_from_book, remove_thumbnails,
-		ThumbnailGenerationJobParams,
+		ThumbnailGenerationJobParams, bump_series_thumbnail_fallbacks,
+		generate_thumbnail_from_book, remove_thumbnails,
 	},
 	job::StumpJob,
 	media::analysis::{AnalysisJobConfig, MediaAnalysisJobScope},

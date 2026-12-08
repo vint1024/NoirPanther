@@ -10,9 +10,9 @@ use aes_gcm::aead::rand_core::RngCore;
 use aes_gcm::aead::{Aead, OsRng};
 use aes_gcm::{Aes256Gcm, KeyInit, Nonce};
 use hkdf::Hkdf;
+use p256::PublicKey;
 use p256::ecdh::EphemeralSecret;
 use p256::elliptic_curve::sec1::ToEncodedPoint;
-use p256::PublicKey;
 use sha2::Sha256;
 
 const SALT: &[u8] = b"noirpanther-offline-salt-v1";

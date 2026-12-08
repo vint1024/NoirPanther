@@ -7,7 +7,7 @@ use serde_json::json;
 use tests::fake_data;
 
 use crate::common::{
-	account::CreateTestUser, series::setup_single_series_with_n_books, TestApp,
+	TestApp, account::CreateTestUser, series::setup_single_series_with_n_books,
 };
 
 /// A9: `POST /media/{id}/offline` hands a device an encrypted copy of a book. It is a third door

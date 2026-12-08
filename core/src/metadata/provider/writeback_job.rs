@@ -7,19 +7,19 @@ use chrono::{DateTime, Utc};
 use models::entity::{media, media_metadata, series};
 use std::path::Path;
 
-use sea_orm::{prelude::*, ActiveValue::Set, IntoActiveModel, QuerySelect};
+use sea_orm::{ActiveValue::Set, IntoActiveModel, QuerySelect, prelude::*};
 use serde::{Deserialize, Serialize};
 
 use crate::{
 	database::chunk_vec_into,
 	job::{
-		error::JobError, JobContext, JobLifecycle, JobOutputExt, JobProgress,
-		JobTaskOutput, WorkingState,
+		JobContext, JobLifecycle, JobOutputExt, JobProgress, JobTaskOutput, WorkingState,
+		error::JobError,
 	},
 	media::processor::{
-		epub::EpubProcessor,
-		epub_writeback::{write_metadata_to_epub, OpfWriteback},
 		MediaProcessor, MediaProcessorOptions,
+		epub::EpubProcessor,
+		epub_writeback::{OpfWriteback, write_metadata_to_epub},
 	},
 };
 

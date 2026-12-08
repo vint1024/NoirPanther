@@ -3,7 +3,7 @@ use sea_orm::{ActiveValue, EntityTrait};
 use serde_json::json;
 use tests::fake_data;
 
-use crate::common::{series::setup_single_series_with_n_books, TestApp};
+use crate::common::{TestApp, series::setup_single_series_with_n_books};
 
 /// A29: a comic opens the way its file says it should. `ComicInfo.xml`'s `Manga` tag becomes a
 /// per-book reading direction (upstream only has a per-library default), and both the web reader

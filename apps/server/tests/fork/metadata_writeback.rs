@@ -6,7 +6,7 @@ use serde_json::json;
 use tests::fake_data;
 
 use crate::common::{
-	account::CreateTestUser, series::setup_single_series_with_n_books, TestApp,
+	TestApp, account::CreateTestUser, series::setup_single_series_with_n_books,
 };
 
 /// A5: edited metadata can be written back into the EPUB itself, so the book carries it to any

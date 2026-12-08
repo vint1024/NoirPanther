@@ -46,8 +46,8 @@ Registry — no login required:
 | Tag                                      | What you get                                                    |
 | ---------------------------------------- | --------------------------------------------------------------- |
 | `ghcr.io/vint1024/noirpanther:latest`    | the newest release                                              |
-| `ghcr.io/vint1024/noirpanther:0.1.12`    | the newest fork revision built on Stump 0.1.12                  |
-| `ghcr.io/vint1024/noirpanther:0.1.12-r1` | exactly this release (pinned — updates only when you change it) |
+| `ghcr.io/vint1024/noirpanther:0.1.14`    | the newest fork revision built on Stump 0.1.14                  |
+| `ghcr.io/vint1024/noirpanther:0.1.14-r1` | exactly this release (pinned — updates only when you change it) |
 
 ### With the built-in SQLite database
 
@@ -178,7 +178,8 @@ Everything [Stump](https://github.com/stumpapp/stump) offers is here — see its
 [README](https://github.com/stumpapp/stump#features) and [documentation](https://www.stumpapp.dev)
 for the details:
 
-- OPDS v1.2 (incl. PSE) and v2.0
+- OPDS v1.2 (incl. PSE) and v2.0, with catalog titles in the reader's language (English, Chinese
+  and — added here — Russian)
 - EPUB, PDF, CBZ/ZIP and CBR/RAR, with built-in readers for each
 - Annotations and highlights in EPUB books
 - Multi-user accounts with permissions and age restrictions
@@ -186,10 +187,11 @@ for the details:
 - Kobo and KOReader sync
 - Smart lists, reading progress and statistics
 - A reading timeline and journal per book (since Stump 0.1.11)
+- A reading stats page in the web interface (since Stump 0.1.13)
 
 ## Versioning and updates
 
-Releases are numbered **`<Stump version>-r<N>`**: `0.1.12-r1` is built from Stump `0.1.12`, and
+Releases are numbered **`<Stump version>-r<N>`**: `0.1.14-r1` is built from Stump `0.1.14`, and
 `r1` is the first fork revision on top of it. So the first half tells you which Stump you are getting.
 
 The server checks this repository's releases and tells the owner in **Settings → Server → General**

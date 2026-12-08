@@ -3,7 +3,7 @@ use sea_orm::{ActiveValue, EntityTrait};
 use serde_json::json;
 use tests::fake_data;
 
-use crate::common::{series::setup_single_series_with_n_books, TestApp};
+use crate::common::{TestApp, series::setup_single_series_with_n_books};
 
 /// A11/A12: search matches regardless of letter case in any language (SQLite gets a custom
 /// `ulower`, PostgreSQL a SQL wrapper), and it matches the people who wrote the book, not only

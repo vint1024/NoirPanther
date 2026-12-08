@@ -1,9 +1,13 @@
-use async_graphql::{Context, Object, Result, ID};
-use models::entity::{book_club, book_club_book, book_club_member};
-use sea_orm::{prelude::*, ColumnTrait, Condition, QueryFilter, QueryOrder, QuerySelect};
+use async_graphql::{Context, ID, Object, Result};
+use models::{
+	entity::{book_club, book_club_book, book_club_member},
+	shared::enums::UserPermission,
+};
+use sea_orm::{ColumnTrait, Condition, QueryFilter, QueryOrder, QuerySelect, prelude::*};
 
 use crate::{
 	data::{AuthContext, CoreContext},
+	guard::PermissionGuard,
 	object::{
 		book_club::BookClub, book_club_book::BookClubBook,
 		book_club_member::BookClubMember,
@@ -16,6 +20,7 @@ pub struct BookClubQuery;
 
 #[Object]
 impl BookClubQuery {
+	#[graphql(guard = "PermissionGuard::one(UserPermission::AccessBookClub)")]
 	async fn book_clubs(
 		&self,
 		ctx: &Context<'_>,
@@ -31,6 +36,7 @@ impl BookClubQuery {
 		Ok(models.into_iter().map(BookClub::from).collect())
 	}
 
+	#[graphql(guard = "PermissionGuard::one(UserPermission::AccessBookClub)")]
 	async fn book_club_by_id(&self, ctx: &Context<'_>, id: ID) -> Result<BookClub> {
 		let AuthContext { user, .. } = ctx.data::<AuthContext>()?;
 		let conn = ctx.data::<CoreContext>()?.conn.as_ref();
@@ -43,6 +49,7 @@ impl BookClubQuery {
 		Ok(BookClub::from(model))
 	}
 
+	#[graphql(guard = "PermissionGuard::one(UserPermission::AccessBookClub)")]
 	async fn book_club_by_slug(
 		&self,
 		ctx: &Context<'_>,
@@ -60,6 +67,7 @@ impl BookClubQuery {
 
 	/// A club's members, cursor-paginated (by id) — for clubs too large to load
 	/// the full `members` array. Ordered by id ascending.
+	#[graphql(guard = "PermissionGuard::one(UserPermission::AccessBookClub)")]
 	async fn book_club_members(
 		&self,
 		ctx: &Context<'_>,
@@ -112,6 +120,7 @@ impl BookClubQuery {
 	/// A club's archived (completed) books, cursor-paginated by id (a stable
 	/// order — ids are random UUIDs, so this is not chronological, but it pages
 	/// correctly without dupes/skips) — for clubs with many past reads.
+	#[graphql(guard = "PermissionGuard::one(UserPermission::AccessBookClub)")]
 	async fn book_club_previous_books(
 		&self,
 		ctx: &Context<'_>,

@@ -156,6 +156,10 @@ pub async fn create_database_tables(db: &DbConn) -> Result<(), DbErr> {
 		schema.create_table_from_entity(age_restriction::Entity),
 		schema.create_table_from_entity(user::Entity),
 		schema.create_table_from_entity(user_preferences::Entity),
+		schema.create_table_from_entity(book_club::Entity),
+		schema.create_table_from_entity(book_club_member::Entity),
+		schema.create_table_from_entity(book_club_book::Entity),
+		schema.create_table_from_entity(book_club_discussion::Entity),
 		schema.create_table_from_entity(library::Entity),
 		schema.create_table_from_entity(library_config::Entity),
 		schema.create_table_from_entity(reading_session::Entity),
@@ -174,11 +178,7 @@ pub async fn create_database_tables(db: &DbConn) -> Result<(), DbErr> {
 		schema.create_table_from_entity(series_merge::Entity),
 		// failed sign-ins are counted per address from this table (login throttling)
 		schema.create_table_from_entity(user_login_activity::Entity),
-		// book clubs: the fork pages their rosters by cursor
-		schema.create_table_from_entity(book_club::Entity),
-		schema.create_table_from_entity(book_club_member::Entity),
-		schema.create_table_from_entity(book_club_book::Entity),
-		schema.create_table_from_entity(book_club_discussion::Entity),
+		// book clubs (upstream creates the club tables above since 0.1.13)
 		// invitations: people join a club by accepting one (fork: consent, no duplicates)
 		schema.create_table_from_entity(book_club_invitation::Entity),
 		// smart lists: the fork fixed `meta` on PostgreSQL and tests it here as well

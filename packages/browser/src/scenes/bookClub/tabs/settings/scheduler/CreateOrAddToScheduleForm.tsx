@@ -37,7 +37,7 @@ export const defaultBook = {
 export default function CreateOrAddToScheduleForm() {
 	const { t } = useTranslate()
 
-	const form = useForm<Schema>({
+	const form = useForm({
 		defaultValues: {
 			books: [defaultBook],
 		},

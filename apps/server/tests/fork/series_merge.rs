@@ -3,7 +3,7 @@ use sea_orm::{ColumnTrait, EntityTrait, QueryFilter};
 use serde_json::json;
 use tests::fake_data;
 
-use crate::common::{series::setup_single_series_with_n_books, TestApp};
+use crate::common::{TestApp, series::setup_single_series_with_n_books};
 
 /// A2: folders that hold one work split across several directories can be merged into a single
 /// series, and the merge can be undone. The books move; the folders on disk are untouched, and a

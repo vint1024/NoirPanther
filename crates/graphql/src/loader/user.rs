@@ -1,7 +1,7 @@
 use async_graphql::dataloader::Loader;
 use models::entity::user;
-use sea_orm::prelude::*;
 use sea_orm::DatabaseConnection;
+use sea_orm::prelude::*;
 use std::{collections::HashMap, sync::Arc};
 
 /// Batches user-by-id lookups so that per-node resolvers (e.g. a book club

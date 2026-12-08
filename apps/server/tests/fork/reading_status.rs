@@ -1,7 +1,7 @@
 use models::shared::enums::ReadingStatus;
 use tests::fake_data;
 
-use crate::common::{series::setup_single_series_with_n_books, TestApp};
+use crate::common::{TestApp, series::setup_single_series_with_n_books};
 
 /// A22: filtering series by `ABANDONED` was an `unimplemented!()` upstream — asking for it took
 /// the whole server down, not just the request. We implemented the subquery; this test is here so
@@ -40,11 +40,11 @@ async fn filtering_series_by_abandoned_works_instead_of_panicking() {
 	)
 	.await;
 
-	let owner_id = app.execute_gql(r#"query { me { id } }"#, None).await["data"]["me"]
-		["id"]
-		.as_str()
-		.expect("viewer id")
-		.to_string();
+	let owner_id =
+		app.execute_gql(r#"query { me { id } }"#, None).await["data"]["me"]["id"]
+			.as_str()
+			.expect("viewer id")
+			.to_string();
 
 	fake_data::ReadingSession {
 		media_id: given_up_books[0].id.clone(),
@@ -142,11 +142,11 @@ async fn picking_a_book_back_up_clears_the_abandoned_status() {
 	)
 	.await;
 
-	let owner_id = app.execute_gql(r#"query { me { id } }"#, None).await["data"]["me"]
-		["id"]
-		.as_str()
-		.expect("viewer id")
-		.to_string();
+	let owner_id =
+		app.execute_gql(r#"query { me { id } }"#, None).await["data"]["me"]["id"]
+			.as_str()
+			.expect("viewer id")
+			.to_string();
 
 	fake_data::ReadingSession {
 		media_id: books[0].id.clone(),

@@ -41,7 +41,7 @@ export default function CreateLibraryForm({ existingLibraries, onSubmit, isLoadi
 	const [pickerTarget, setPickerTarget] = useState<'path' | `extraPaths.${number}` | null>(null)
 
 	const schema = useMemo(() => buildSchema(existingLibraries), [existingLibraries])
-	const form = useForm<CreateOrUpdateLibrarySchema>({
+	const form = useForm({
 		defaultValues: formDefaults(),
 		reValidateMode: 'onChange',
 		resolver: zodResolver(schema),

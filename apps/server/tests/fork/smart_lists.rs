@@ -2,7 +2,7 @@ use models::shared::enums::ReadingStatus;
 use serde_json::json;
 use tests::fake_data;
 
-use crate::common::{series::setup_single_series_with_n_books, TestApp};
+use crate::common::{TestApp, series::setup_single_series_with_n_books};
 
 /// NoirPanther: a smart list filtered by reading status joins the reading sessions and groups the
 /// books query by book; `meta` then selected `series.library_id` from that grouped query, which
@@ -30,11 +30,11 @@ async fn a_reading_status_list_counts_its_books_series_and_libraries() {
 		3,
 	)
 	.await;
-	let owner_id = app.execute_gql(r#"query { me { id } }"#, None).await["data"]["me"]
-		["id"]
-		.as_str()
-		.expect("viewer id")
-		.to_string();
+	let owner_id =
+		app.execute_gql(r#"query { me { id } }"#, None).await["data"]["me"]["id"]
+			.as_str()
+			.expect("viewer id")
+			.to_string();
 
 	// one being read, one finished, one untouched
 	fake_data::ReadingSession {

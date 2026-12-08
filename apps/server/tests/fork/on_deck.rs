@@ -2,7 +2,7 @@ use models::shared::enums::ReadingStatus;
 use serde_json::json;
 use tests::fake_data;
 
-use crate::common::{series::setup_single_series_with_n_books, TestApp};
+use crate::common::{TestApp, series::setup_single_series_with_n_books};
 
 /// NoirPanther: `onDeck` counted with a second SQL body that had drifted from the list's — it
 /// left out books being read but not series being read, and skipped the access filter — so
@@ -31,11 +31,11 @@ async fn on_deck_counts_exactly_the_books_it_lists() {
 	let (_, reading_now) =
 		setup_single_series_with_n_books(&app, series("reading_now"), 3).await;
 
-	let owner_id = app.execute_gql(r#"query { me { id } }"#, None).await["data"]["me"]
-		["id"]
-		.as_str()
-		.expect("viewer id")
-		.to_string();
+	let owner_id =
+		app.execute_gql(r#"query { me { id } }"#, None).await["data"]["me"]["id"]
+			.as_str()
+			.expect("viewer id")
+			.to_string();
 	for book in [&finished_one[0], &reading_now[0]] {
 		fake_data::ReadingSession::completed(book.id.clone(), owner_id.clone())
 			.insert(app.conn())

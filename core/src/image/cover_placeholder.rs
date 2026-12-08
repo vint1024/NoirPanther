@@ -9,7 +9,7 @@
 
 use std::io::Cursor;
 
-use ab_glyph::{point, Font, FontRef, GlyphId, PxScale, ScaleFont};
+use ab_glyph::{Font, FontRef, GlyphId, PxScale, ScaleFont, point};
 use image::{ImageFormat, Rgb, RgbImage};
 
 use crate::image::error::ImageProcessorError;

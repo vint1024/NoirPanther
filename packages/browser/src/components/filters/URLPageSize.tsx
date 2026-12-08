@@ -3,11 +3,12 @@ import { useCallback, useEffect, useState } from 'react'
 
 import { useTranslate } from '@/hooks/useTranslate'
 
-import { useURLPageParams } from './useFilterScene'
+import { useFilterContext } from './context'
 
 export default function URLPageSize() {
 	const { t } = useTranslate()
-	const { pageSize, setPageSize } = useURLPageParams()
+	const { pagination, setPageSize } = useFilterContext()
+	const pageSize = pagination.pageSize ?? undefined
 	const [inputPageSize, setInputPageSize] = useState<number | undefined>(pageSize)
 
 	const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
