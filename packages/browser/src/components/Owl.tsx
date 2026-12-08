@@ -1,7 +1,5 @@
 import { cn, Heading, Text } from '@stump/components'
 
-import { useIsDarkTheme } from '@/hooks/useTheme'
-
 export type OwlType =
 	// | 'search'
 	| 'construction'
@@ -11,20 +9,27 @@ export type OwlType =
 	| 'error'
 // | 'network-error'
 
-const getOwl = (owl: OwlType, isDark: boolean): string | undefined => {
-	const postfix = isDark ? 'dark' : 'light'
-	return `/assets/owls/owl-${owl}-${postfix}.png`
-}
+// NoirPanther: the empty and error states show the app's own mascot — the panther cub — where
+// Stump draws its owl. One drawing for both themes (it stands on a transparent ground), kept under
+// the same three names so every call site of this component stays as upstream wrote it
+const getOwl = (owl: OwlType): string | undefined => `/assets/mascots/${owl}.webp`
 
 type OwlProps = {
 	owl: OwlType
 } & Omit<React.ImgHTMLAttributes<HTMLImageElement>, 'src'>
 
 export function Owl({ owl, className, ...props }: OwlProps) {
-	const isDarkVariant = useIsDarkTheme()
-	const src = getOwl(owl, isDarkVariant)
+	const src = getOwl(owl)
 	if (!src) return null
-	return <img src={src} className={cn('sm:size-98 size-72', className)} {...props} />
+	// object-contain: the mascots are not square, and the box is
+	return (
+		<img
+			src={src}
+			alt=""
+			className={cn('sm:size-98 size-72 object-contain', className)}
+			{...props}
+		/>
+	)
 }
 
 type OwlEmptyStateProps = {

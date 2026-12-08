@@ -151,7 +151,8 @@ docker compose pull && docker compose up -d
 ## What this fork adds
 
 - **A different look** — panther branding and six themes (_Vibranium_ by default, plus light
-  variants); the Stump themes are still there
+  variants); the Stump themes are still there. Empty pages and errors are met by the panther cub
+  from the apps, where Stump draws its owl
 - **Full Russian localization** of the web app, alongside the upstream languages
 - **Installable as a home-screen app (PWA)** — proper manifest and icons, a "remember me" login,
   search on the home screen, and lists that return to where you left them
