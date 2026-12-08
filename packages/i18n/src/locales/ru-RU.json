@@ -3317,7 +3317,7 @@
         },
         "metadata": {
           "MediaMetadataEditor": {
-            "missing": "Отсутствует",
+            "missing": "Пустые",
             "updateError": "Не удалось обновить метаданные",
             "lockedFieldsError": "Не удалось обновить заблокированные поля"
           }
@@ -3724,7 +3724,7 @@
         },
         "metadata": {
           "SeriesMetadataEditor": {
-            "missing": "Отсутствует",
+            "missing": "Пустые",
             "updateMetadataError": "Не удалось обновить метаданные",
             "updateLockedFieldsError": "Не удалось обновить заблокированные поля"
           }
@@ -4993,7 +4993,7 @@
       "rangeLabel": "Период",
       "loadError": "Не удалось загрузить статистику чтения",
       "emptyState": {
-        "title": "Чтения пока нет",
+        "title": "Нет данных о чтении",
         "descriptionNoReadingHistory": "Статистика появится здесь, когда вы начнёте читать. Откройте книгу, чтобы начать",
         "descriptionNoActivityInRange": "За этот период вы ничего не читали. Выберите другой период"
       }
