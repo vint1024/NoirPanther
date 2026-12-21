@@ -1,5 +1,7 @@
 import { cn, Heading, Text } from '@stump/components'
 
+import { publicUrl } from '@/utils/publicUrl'
+
 export type OwlType =
 	// | 'search'
 	| 'construction'
@@ -12,7 +14,7 @@ export type OwlType =
 // NoirPanther: the empty and error states show the app's own mascot — the panther cub — where
 // Stump draws its owl. One drawing for both themes (it stands on a transparent ground), kept under
 // the same three names so every call site of this component stays as upstream wrote it
-const getOwl = (owl: OwlType): string | undefined => `/assets/mascots/${owl}.webp`
+const getOwl = (owl: OwlType): string | undefined => publicUrl(`/assets/mascots/${owl}.webp`)
 
 type OwlProps = {
 	owl: OwlType

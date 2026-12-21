@@ -1,21 +1,26 @@
 import React from 'react'
 import { createRoot } from 'react-dom/client'
-import { registerSW } from 'virtual:pwa-register'
 
 import App from './App'
 
 function registerServiceWorkerWhenIdle() {
 	if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return
 
-	const doRegister = () =>
-		registerSW({
-			// A newer build is installed and waiting; it activates on the next cold start.
-			// Deliberately no reload and no prompt here — see registerType in vite.config.mts.
-			onNeedRefresh: () => undefined,
-		})
+	// NoirPanther: registered by hand as upstream does now (the worker URL and scope follow the
+	// base path), but without upstream's reload on `controllerchange` — a newer build installs and
+	// waits, and takes over on the next cold start; the page is never reloaded mid-session (see
+	// registerType in vite.config.mts)
+	const doRegister = () => {
+		const scope = new URL('./', document.baseURI)
+		navigator.serviceWorker
+			.register(new URL('sw.js', scope), { scope: scope.pathname })
+			.catch((error) => {
+				console.error('Failed to register service worker', error)
+			})
+	}
 
 	if (document.readyState === 'complete') {
-		// eslint-disable-next-line @typescript-eslint/no-unused-expressions
+		// oxlint-disable-next-line no-unused-expressions
 		'requestIdleCallback' in globalThis
 			? globalThis.requestIdleCallback(doRegister)
 			: globalThis.setTimeout(doRegister, 0)
@@ -25,7 +30,7 @@ function registerServiceWorkerWhenIdle() {
 	globalThis.addEventListener(
 		'load',
 		() => {
-			// eslint-disable-next-line @typescript-eslint/no-unused-expressions
+			// oxlint-disable-next-line no-unused-expressions
 			'requestIdleCallback' in globalThis
 				? globalThis.requestIdleCallback(doRegister)
 				: globalThis.setTimeout(doRegister, 0)

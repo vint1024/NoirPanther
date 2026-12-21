@@ -1,11 +1,12 @@
 import { useInfiniteCursorGraphQL } from '@stump/client'
 import { Avatar, Button, Card, Text } from '@stump/components'
 import { graphql } from '@stump/graphql'
-import upperFirst from 'lodash/upperFirst'
 import { useMemo } from 'react'
 
 import { useBookClubContext } from '@/components/bookClub'
 import { useTranslate } from '@/hooks/useTranslate'
+
+import { memberRoleName } from '../../memberRole'
 
 const query = graphql(`
 	query BookClubMembersList($id: ID!, $pagination: CursorPagination!) {
@@ -46,14 +47,13 @@ export default function BookClubMembersScene() {
 		() => data?.pages.flatMap((page) => page.bookClubMembers.nodes) ?? [],
 		[data],
 	)
-	const spec = (roleSpec ?? {}) as Record<string, string>
 
 	return (
 		<Card className="divide-y divide-border">
 			{members.map((member) => {
 				const name =
 					member.displayName || t('scenes.bookClub.tabs.settings.members.MembersTable.member')
-				const role = spec[member.role] || upperFirst(member.role.toLowerCase())
+				const role = memberRoleName(member.role, roleSpec, t)
 				return (
 					<div key={member.id} className="gap-3 px-4 py-3 flex items-center">
 						<Avatar src={member.avatarUrl ?? undefined} fallback={name} className="h-8 w-8" />

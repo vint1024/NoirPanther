@@ -12,7 +12,7 @@ use crate::{
 use async_graphql::{Context, ID, Object, Result};
 use models::{
 	entity::{
-		media, media_metadata, series,
+		media,
 		smart_list::{self},
 	},
 	shared::enums::UserPermission,
@@ -93,18 +93,10 @@ impl SmartListsQuery {
 		let books_query =
 			build_books_query(user, smart_list.joiner, &deserialized_filters, None);
 
-		// One row per book. Grouping by the book's primary key keeps the count
-		// exact and satisfies PostgreSQL when the filters made the builder add
-		// a GROUP BY (reading-status filters join the sessions table)
-		let ids: Vec<(String, String, Option<String>)> = books_query
+		let ids: Vec<(Option<String>, String)> = books_query
 			.select_only()
-			.column(media::Column::Id)
 			.column(media::Column::SeriesId)
-			.column(series::Column::LibraryId)
-			.group_by(media::Column::Id)
-			.group_by(media_metadata::Column::Id)
-			.group_by(media::Column::SeriesId)
-			.group_by(series::Column::LibraryId)
+			.column(media::Column::LibraryId)
 			.into_tuple()
 			.all(&txn)
 			.await?;
@@ -113,11 +105,11 @@ impl SmartListsQuery {
 		let mut matched_series: HashSet<String> = HashSet::new();
 		let mut matched_libraries: HashSet<String> = HashSet::new();
 
-		for (_, series_id, library_id) in ids {
-			matched_series.insert(series_id);
-			if let Some(library_id) = library_id {
-				matched_libraries.insert(library_id);
+		for (series_id, library_id) in ids {
+			if let Some(series_id) = series_id {
+				matched_series.insert(series_id);
 			}
+			matched_libraries.insert(library_id);
 		}
 
 		txn.commit().await?;

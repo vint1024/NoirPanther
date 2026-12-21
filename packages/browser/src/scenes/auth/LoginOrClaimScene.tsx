@@ -22,6 +22,7 @@ import { z } from 'zod'
 
 import { useTranslate } from '@/hooks/useTranslate'
 import { useAppStore, useUserStore } from '@/stores'
+import { publicUrl } from '@/utils/publicUrl'
 
 /** True when the page runs as an installed (standalone) PWA */
 const isStandalonePWA = () =>
@@ -75,7 +76,7 @@ export default function LoginOrClaimScene() {
 				exact: false,
 			})
 			if (redirect.includes('/api')) {
-				window.location.href = redirect
+				window.location.href = `${sdk.rootURL}${redirect}`
 			} else {
 				navigate(redirect, { replace: true })
 			}
@@ -176,7 +177,7 @@ export default function LoginOrClaimScene() {
 		if (isClaimed) {
 			return (
 				<div className="gap-4 px-2 flex shrink-0 items-center justify-center">
-					<img src="/assets/favicon.png" width="80" height="80" />
+					<img src={publicUrl('/assets/favicon.png')} width="80" height="80" />
 					<Heading
 						ref={wordmarkRef}
 						variant="gradient"

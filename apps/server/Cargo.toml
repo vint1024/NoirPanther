@@ -50,11 +50,11 @@ apalis.workspace = true
 apalis-cron.workspace = true
 tempfile = "3.13.0"
 tower-http = { version = "0.5.2", features = [
-    "fs",
-    "cors",
-    "set-header",
-    "trace",
-    "compression-full",
+	"fs",
+	"cors",
+	"set-header",
+	"trace",
+	"compression-full",
 ] }
 thiserror.workspace = true
 time = "0.3.36"
@@ -74,6 +74,7 @@ hkdf = "0.12"
 p256 = { version = "0.13", features = ["ecdh"] }
 sha2 = "0.10"
 maplit.workspace = true
+migrations = { path = "../../crates/migrations" }
 tokio = { workspace = true, features = ["full", "test-util"] }
 tests = { path = "../../crates/tests" }
 

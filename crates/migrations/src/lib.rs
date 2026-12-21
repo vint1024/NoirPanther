@@ -43,9 +43,15 @@ mod m20260919_000000_media_metadata_reading_direction;
 mod m20260920_000000_pg_device_key_created_at_tz;
 mod m20260927_000000_media_extension_lowercase;
 mod m20260928_173434_bookmark_and_annotation_fks_to_session;
+mod m20260930_000000_media_library;
+mod m20260930_000001_virtual_series;
+mod m20260930_000002_organization_mode;
 mod m20261006_152724_journal_entries;
 mod m20261006_225247_reading_devices;
 mod m20261025_235745_drop_navigation_user_prefs;
+mod m20261208_192120_roles_to_integers;
+mod m20261221_000000_book_club_roles_to_integers;
+mod m20261221_000001_series_name_merges;
 
 /// Forces every migration to run inside a transaction, which is not needed for
 /// postgres (since it already does) and is primarily for sqlite. This is a
@@ -127,6 +133,14 @@ impl MigratorTrait for Migrator {
 			Box::new(m20261006_152724_journal_entries::Migration),
 			Box::new(m20261006_225247_reading_devices::Migration),
 			Box::new(m20261025_235745_drop_navigation_user_prefs::Migration),
+			Box::new(m20260930_000000_media_library::Migration),
+			Box::new(m20260930_000001_virtual_series::Migration),
+			Box::new(m20260930_000002_organization_mode::Migration),
+			Box::new(m20261208_192120_roles_to_integers::Migration),
+			// NoirPanther: club roles stored by name → the numbers 0.1.16 reads
+			Box::new(m20261221_000000_book_club_roles_to_integers::Migration),
+			// NoirPanther: series merges by name in metadata-organized libraries
+			Box::new(m20261221_000001_series_name_merges::Migration),
 		];
 
 		// TODO(sea-orm): remove along with `Transactional` band-aid

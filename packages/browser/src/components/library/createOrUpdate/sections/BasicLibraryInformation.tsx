@@ -1,5 +1,5 @@
 import { Button, InputGroup, NewCard, Text } from '@stump/components'
-import { UserPermission } from '@stump/graphql'
+import { OrganizationMode, UserPermission } from '@stump/graphql'
 import { Folder, Plus, X } from 'lucide-react'
 import { Suspense } from 'react'
 import { useFormContext, useFormState, useWatch } from 'react-hook-form'
@@ -26,6 +26,8 @@ export default function BasicLibraryInformation({ onPickDirectory }: Props) {
 	const { checkPermission } = useAppContext()
 
 	const isCreatingLibrary = !ctx?.library
+	const isMetadata =
+		useWatch({ control: form.control, name: 'organizationMode' }) === OrganizationMode.Metadata
 	const tags = useWatch({ control: form.control, name: 'tags' })
 	// NoirPanther (A1): a library can span several folders on disk
 	const extraPaths = useWatch({ control: form.control, name: 'extraPaths' }) ?? []
@@ -168,7 +170,12 @@ export default function BasicLibraryInformation({ onPickDirectory }: Props) {
 					id="oneshotsDirectory"
 					placeholder={t(getKey('oneshotsDirectory.placeholder'))}
 					errorMessage={errors.oneshotsDirectory?.message}
-					description={t(getKey('oneshotsDirectory.description'))}
+					disabled={isMetadata}
+					description={
+						isMetadata
+							? t(getKey('organization.mode.noOneshots'))
+							: t(getKey('oneshotsDirectory.description'))
+					}
 					{...form.register('oneshotsDirectory')}
 				/>
 			</NewCard>

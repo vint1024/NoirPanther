@@ -294,20 +294,44 @@ fn first_non_empty(values: Vec<String>) -> Option<String> {
 
 // NOTE: this is primarily used for converting the EPUB metadata into a common Metadata struct
 impl From<HashMap<String, Vec<String>>> for ProcessedMediaMetadata {
-	fn from(map: HashMap<String, Vec<String>>) -> Self {
-		let mut metadata = ProcessedMediaMetadata::default();
+	fn from(source: HashMap<String, Vec<String>>) -> Self {
+		let mut map = HashMap::<String, Vec<String>>::new();
+		for (key, values) in source {
+			map.entry(key.to_lowercase()).or_default().extend(values);
+		}
+		let mut metadata = ProcessedMediaMetadata {
+			number: map
+				.get("series_index")
+				.or_else(|| map.get("number"))
+				.filter(|values| values.len() == 1)
+				.and_then(|values| values[0].parse::<f64>().ok())
+				.filter(|number| number.is_finite()),
+			..Default::default()
+		};
 
 		for (key, value) in map {
 			match key.to_lowercase().as_str() {
-				// An EPUB may carry several `dc:title` elements (main title, subtitle,
-				// full title — Standard Ebooks does). The first one is the main title;
-				// joining them produced multi-line names like "Frankenstein\nOr, the…"
+				// NoirPanther: an EPUB may carry several `dc:title` elements (main title, subtitle,
+				// full title — Standard Ebooks does). The first one is the main title; joining
+				// them produced multi-line names like "Frankenstein\nOr, the…"
 				"title" => metadata.title = first_non_empty(value),
 				"title_sort" => metadata.title_sort = first_non_empty(value),
-				"series" | "collection_name" => metadata.series = first_non_empty(value),
-				"number" | "series_index" | "collection_position" => {
-					metadata.number =
-						value.into_iter().next().and_then(|n| n.parse().ok());
+				"series" => {
+					// NoirPanther: upstream's rule (several different names are ambiguous → the
+					// book stays standalone), but blank values don't count — upstream looked at the
+					// first value only, so a blank first one lost a real series behind it
+					let names = value
+						.iter()
+						.map(|name| name.trim())
+						.filter(|name| !name.is_empty())
+						.collect::<Vec<_>>();
+					if let Some(name) = names.first() {
+						if names.iter().all(|other| other == name) {
+							metadata.series = Some((*name).to_owned());
+						} else {
+							tracing::warn!(series = ?value, "Multiple series names are ambiguous; leaving the book standalone");
+						}
+					}
 				},
 				"volume" => {
 					metadata.volume =

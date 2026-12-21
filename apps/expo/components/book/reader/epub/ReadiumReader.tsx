@@ -86,7 +86,7 @@ type Props = {
 export default function ReadiumReader({
 	book,
 	initialLocator,
-	incognito,
+	incognito = false,
 	onLocationChanged,
 	onReachedEnd,
 	onBookmark,
@@ -215,9 +215,7 @@ export default function ReadiumReader({
 
 			const result = await downloadImmediate({
 				...book,
-				// The read-gated epub file route: reading a book must not require
-				// the DownloadFile permission (the media download URL does)
-				url: sdkCtx.sdk.epub.fileURL(book.id),
+				url: sdkCtx.sdk.media.downloadURL(book.id),
 				bookName: book.name,
 				libraryId: book.library?.id,
 				libraryName: book.library?.name,
@@ -241,7 +239,7 @@ export default function ReadiumReader({
 				store.setBookmarks(bookmarks.map(intoBookmarkRef))
 			}
 		},
-		// eslint-disable-next-line react-hooks/exhaustive-deps
+		// oxlint-disable-next-line react/exhaustive-deps
 		[book.ebook?.bookmarks],
 	)
 
@@ -262,7 +260,7 @@ export default function ReadiumReader({
 				})),
 			)
 		},
-		// eslint-disable-next-line react-hooks/exhaustive-deps
+		// oxlint-disable-next-line react/exhaustive-deps
 		[book.ebook?.annotations, highlightColor],
 	)
 
@@ -277,7 +275,7 @@ export default function ReadiumReader({
 				setLocalUri(null)
 			}
 		},
-		// eslint-disable-next-line react-hooks/exhaustive-deps
+		// oxlint-disable-next-line react/exhaustive-deps
 		[],
 	)
 
@@ -406,10 +404,14 @@ export default function ReadiumReader({
 		[onCreateAnnotation, store, book.id, highlightColor],
 	)
 
-	const handleNoteRequest = useCallback((event: { nativeEvent: NoteRequestEvent }) => {
-		const { locator, text } = event.nativeEvent
-		createAnnotationSheetRef.current?.open(locator, text)
-	}, [])
+	const handleNoteRequest = useCallback(
+		(event: { nativeEvent: NoteRequestEvent }) => {
+			if (!onCreateAnnotation) return
+			const { locator, text } = event.nativeEvent
+			createAnnotationSheetRef.current?.open(locator, text)
+		},
+		[onCreateAnnotation],
+	)
 
 	const handleAnnotationTap = useCallback(
 		(event: { nativeEvent: DecoratorTapEvent }) => {
@@ -530,28 +532,30 @@ export default function ReadiumReader({
 					paddingBottom: initialWindowMetrics?.insets.bottom || insets.bottom || 14,
 				}}
 			>
-				<ReadiumHeader />
+				<View className="flex-1">
+					<ReadiumHeader />
 
-				<ReadiumView
-					ref={readerRef}
-					bookId={book.id}
-					url={localUri}
-					initialLocator={initialLocator}
-					decorations={annotations}
-					onBookLoaded={({ nativeEvent }) => handleBookLoaded(nativeEvent)}
-					onLocatorChange={({ nativeEvent: locator }) => handleLocationChanged(locator)}
-					onMiddleTouch={handleMiddleTouch}
-					onReachedEnd={handleReachedEnd}
-					onHighlightRequest={handleHighlightRequest}
-					onNoteRequest={handleNoteRequest}
-					onAnnotationTap={handleAnnotationTap}
-					onEditHighlight={handleEditHighlight}
-					onDeleteHighlight={handleNativeDeleteAnnotation}
-					style={{ flex: 1 }}
-					{...config}
-				/>
+					<ReadiumView
+						ref={readerRef}
+						bookId={book.id}
+						url={localUri}
+						initialLocator={initialLocator}
+						decorations={annotations}
+						onBookLoaded={({ nativeEvent }) => handleBookLoaded(nativeEvent)}
+						onLocatorChange={({ nativeEvent: locator }) => handleLocationChanged(locator)}
+						onMiddleTouch={handleMiddleTouch}
+						onReachedEnd={handleReachedEnd}
+						onHighlightRequest={onCreateAnnotation ? handleHighlightRequest : undefined}
+						onNoteRequest={onCreateAnnotation ? handleNoteRequest : undefined}
+						onAnnotationTap={handleAnnotationTap}
+						onEditHighlight={handleEditHighlight}
+						onDeleteHighlight={handleNativeDeleteAnnotation}
+						style={{ flex: 1 }}
+						{...config}
+					/>
 
-				<ReadiumFooter />
+					<ReadiumFooter />
+				</View>
 
 				<EpubSettingsSheet />
 				<TableOfContentsSheet />

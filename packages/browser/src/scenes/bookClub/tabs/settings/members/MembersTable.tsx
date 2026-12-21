@@ -3,7 +3,6 @@ import { Avatar, Card, Text } from '@stump/components'
 import { BookClubMembersTableQuery, graphql } from '@stump/graphql'
 import { BookClubMemberRoleSpec } from '@stump/sdk'
 import { ColumnDef, createColumnHelper } from '@tanstack/react-table'
-import upperFirst from 'lodash/upperFirst'
 import { useMemo, useState } from 'react'
 import { toast } from 'sonner'
 
@@ -12,6 +11,7 @@ import { Table } from '@/components/table'
 import { useAppContext } from '@/context'
 import { useTranslate } from '@/hooks/useTranslate'
 
+import { memberRoleName } from '../../../memberRole'
 import MemberActionMenu from './MemberActionMenu'
 import RemoveMemberConfirmation from './RemoveMemberConfirmation'
 
@@ -172,7 +172,7 @@ const createBaseColumns = (spec: BookClubMemberRoleSpec, t: (key: string) => str
 				<span>
 					{original.isCreator
 						? t('scenes.bookClub.tabs.settings.members.MembersTable.creator')
-						: spec[getValue()] || upperFirst(getValue().toLowerCase())}
+						: memberRoleName(getValue(), spec, t)}
 				</span>
 			),
 			header: t('scenes.bookClub.tabs.settings.members.MembersTable.role'),

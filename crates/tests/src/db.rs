@@ -5,8 +5,8 @@ use models::entity::{
 	kobo_sync_session, library, library_config, library_exclusion, library_path, media,
 	media_analysis, media_metadata, media_tag, reading_device, reading_session,
 	refresh_token, scanned_directory, series, series_merge, series_metadata,
-	server_config, session, smart_list, smart_list_access_rule, smart_list_view, tag,
-	user, user_login_activity, user_preferences,
+	series_name_merge, server_config, session, smart_list, smart_list_access_rule,
+	smart_list_view, tag, user, user_login_activity, user_preferences,
 };
 use sea_orm::{ConnectionTrait, Database, DbBackend, DbConn, DbErr, Schema};
 
@@ -176,6 +176,7 @@ pub async fn create_database_tables(db: &DbConn) -> Result<(), DbErr> {
 		// create_library clears stored mtimes under a new library root (upstream 0.1.11, #1467)
 		schema.create_table_from_entity(scanned_directory::Entity),
 		schema.create_table_from_entity(series_merge::Entity),
+		schema.create_table_from_entity(series_name_merge::Entity),
 		// failed sign-ins are counted per address from this table (login throttling)
 		schema.create_table_from_entity(user_login_activity::Entity),
 		// book clubs (upstream creates the club tables above since 0.1.13)

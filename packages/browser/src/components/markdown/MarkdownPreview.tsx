@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
+/* oxlint-disable no-unused-vars */
 import { cn, cx, Divider, Heading, Text } from '@stump/components'
 import { forwardRef, PropsWithChildren, useState } from 'react'
 import ReactMarkdown from 'react-markdown'
@@ -68,6 +68,10 @@ export const SANITIZE_SCHEMA = {
 		'tr',
 		'th',
 		'td',
+		// the custom blocks of `remark-directive-rehype` (`:spoiler[…]`, `::youtube-video{#id}`),
+		// which upstream's own schema (0.1.16) lets through as well
+		'spoiler',
+		'youtube-video',
 	],
 	attributes: {
 		...defaultSchema.attributes,
@@ -119,11 +123,26 @@ export default function MarkdownPreview({ children, className }: Props) {
 	)
 }
 
-const YouTubeVideo = ({ id, children }: PropsWithChildren<{ id: string }>) => (
-	<iframe src={'https://www.youtube.com/embed/' + id} width="200" height="200">
-		{children}
-	</iframe>
-)
+const YouTubeVideo = ({ id, children }: PropsWithChildren<{ id?: string }>) => {
+	const videoId = id?.replace(/^user-content-/, '')
+
+	if (!videoId || !/^[A-Za-z0-9_-]{6,20}$/.test(videoId)) return null
+
+	return (
+		<iframe
+			src={'https://www.youtube.com/embed/' + videoId}
+			width="200"
+			height="200"
+			sandbox="allow-scripts allow-same-origin allow-presentation"
+			referrerPolicy="strict-origin-when-cross-origin"
+			loading="lazy"
+			allow="encrypted-media; picture-in-picture"
+			title="YouTube video"
+		>
+			{children}
+		</iframe>
+	)
+}
 
 /**
  * A spoiler component, e.g. :spoiler[hidden text]

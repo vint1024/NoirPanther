@@ -87,7 +87,7 @@ async fn edited_metadata_is_written_into_the_book_and_can_leave_a_backup() {
 	// the file must still be a readable epub, and it must carry the new title
 	use stump_core::media::processor::MediaProcessor;
 	let processed = stump_core::media::processor::epub::EpubProcessor
-		.process_metadata(&path)
+		.process_metadata(&path, models::shared::enums::OrganizationMode::Filesystem)
 		.expect("the written file is still a readable epub")
 		.expect("it has metadata");
 	assert_eq!(

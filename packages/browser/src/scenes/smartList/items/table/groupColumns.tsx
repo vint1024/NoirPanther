@@ -14,18 +14,10 @@ const NS = 'scenes.smartList.items.table.groupColumns'
  */
 const identityT: TranslateFn = (key) => key
 
-const buildNameColumn = (isGroupedBySeries: boolean, t: TranslateFn) =>
-	columnHelper.accessor('entity.name', {
-		cell: ({
-			row: {
-				original: {
-					entity: { name },
-				},
-				getToggleExpandedHandler,
-				getIsExpanded,
-				getCanExpand,
-			},
-		}) => {
+// The group of books without a series (upstream 0.1.16) has no entity, hence `standaloneLabel`
+const buildNameColumn = (isGroupedBySeries: boolean, t: TranslateFn, standaloneLabel: string) =>
+	columnHelper.accessor(({ entity }) => entity?.name ?? standaloneLabel, {
+		cell: ({ getValue, row: { getToggleExpandedHandler, getIsExpanded, getCanExpand } }) => {
 			const isExpanded = getIsExpanded()
 
 			return (
@@ -43,7 +35,7 @@ const buildNameColumn = (isGroupedBySeries: boolean, t: TranslateFn) =>
 							},
 						)}
 					/>
-					<Text className="text-sm md:text-base line-clamp-1 text-left">{name}</Text>
+					<Text className="text-sm md:text-base line-clamp-1 text-left">{getValue()}</Text>
 				</button>
 			)
 		},
@@ -99,10 +91,14 @@ const buildBooksCountColumn = (t: TranslateFn) =>
 		id: 'books',
 	})
 
-export const getColumnMap = (isGroupedBySeries: boolean, t: TranslateFn = identityT) =>
+export const getColumnMap = (
+	isGroupedBySeries: boolean,
+	t: TranslateFn = identityT,
+	standaloneLabel = '',
+) =>
 	({
 		books: buildBooksCountColumn(t),
-		name: buildNameColumn(isGroupedBySeries, t),
+		name: buildNameColumn(isGroupedBySeries, t, standaloneLabel),
 	}) as Record<string, ColumnDef<EntityGroup>>
 
 export const getColumnOptionMap = (isGroupedBySeries: boolean, t: TranslateFn = identityT) =>
@@ -113,22 +109,30 @@ export const getColumnOptionMap = (isGroupedBySeries: boolean, t: TranslateFn = 
 		books: t(`${NS}.books`),
 	}) as Record<string, string>
 
-export const buildDefaultColumns = (isGroupedBySeries: boolean, t: TranslateFn = identityT) =>
-	[buildNameColumn(isGroupedBySeries, t), buildBooksCountColumn(t)] as ColumnDef<EntityGroup>[]
+export const buildDefaultColumns = (
+	isGroupedBySeries: boolean,
+	t: TranslateFn = identityT,
+	standaloneLabel = '',
+) =>
+	[
+		buildNameColumn(isGroupedBySeries, t, standaloneLabel),
+		buildBooksCountColumn(t),
+	] as ColumnDef<EntityGroup>[]
 
 export const buildColumns = (
 	isGroupedBySeries: boolean,
 	columns?: SmartListViewColumn[],
 	t: TranslateFn = identityT,
+	standaloneLabel = '',
 ) => {
 	if (!columns?.length) {
-		return buildDefaultColumns(isGroupedBySeries, t)
+		return buildDefaultColumns(isGroupedBySeries, t, standaloneLabel)
 	}
 
 	const sortedColumns = columns.sort((a, b) => a.position - b.position)
 	const selectedColumnIds = sortedColumns.map(({ id }) => id)
 
-	const columnMap = getColumnMap(isGroupedBySeries, t)
+	const columnMap = getColumnMap(isGroupedBySeries, t, standaloneLabel)
 
 	return selectedColumnIds.map((id) => columnMap[id]).filter(Boolean) as ColumnDef<EntityGroup>[]
 }

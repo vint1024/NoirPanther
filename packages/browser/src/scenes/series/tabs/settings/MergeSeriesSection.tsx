@@ -3,10 +3,12 @@ import { Button, Heading, Input, NativeSelect, Text } from '@stump/components'
 import { graphql } from '@stump/graphql'
 import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useNavigate } from 'react-router'
 import { useDebouncedValue } from 'rooks'
 import { toast } from 'sonner'
 
 import { useTranslate } from '@/hooks/useTranslate'
+import { usePaths } from '@/paths'
 
 /** The merge target picker fetches at most this many matches per search */
 const CANDIDATE_LIMIT = 50
@@ -61,6 +63,8 @@ const unmergeMutation = graphql(`
 
 type Props = {
 	seriesId: string
+	/** A series of a metadata-organized library: merged by name, it has no folder */
+	isVirtual?: boolean
 }
 
 /**
@@ -68,10 +72,12 @@ type Props = {
  * move over and this folder keeps feeding the target on future scans), and for
  * undoing merges absorbed by this series
  */
-export default function MergeSeriesSection({ seriesId }: Props) {
+export default function MergeSeriesSection({ seriesId, isVirtual }: Props) {
 	const { sdk } = useSDK()
 	const { t } = useTranslate()
 	const client = useQueryClient()
+	const navigate = useNavigate()
+	const paths = usePaths()
 
 	const {
 		data: { seriesById },
@@ -111,16 +117,25 @@ export default function MergeSeriesSection({ seriesId }: Props) {
 	}, [otherSeries, targetId])
 	const mergedSources = seriesById?.mergedSources ?? []
 
-	const invalidate = useCallback(() => {
-		client.invalidateQueries({ queryKey: [sdk.cacheKeys.series] })
-		client.invalidateQueries({ queryKey: [sdk.cacheKeys.seriesById] })
-		client.invalidateQueries({ queryKey: [sdk.cacheKeys.libraries] })
-	}, [client, sdk])
+	const invalidate = useCallback(
+		({ refetchCurrentSeries = true } = {}) => {
+			client.invalidateQueries({ queryKey: [sdk.cacheKeys.series] })
+			client.invalidateQueries({
+				queryKey: [sdk.cacheKeys.seriesById],
+				refetchType: refetchCurrentSeries ? 'active' : 'none',
+			})
+			client.invalidateQueries({ queryKey: [sdk.cacheKeys.libraries] })
+		},
+		[client, sdk],
+	)
 
 	const { mutate: mergeSeries, isPending: isMerging } = useGraphQLMutation(mergeMutation, {
-		onSuccess: () => {
+		onSuccess: (_, { targetId }) => {
 			toast.success(t(`${LOCALE_BASE}.toasts.merged`))
-			invalidate()
+			// This series is gone now — go where its books went. Refetching it from here would
+			// find nothing and land on the 404 page, so its queries are only marked stale
+			navigate(paths.seriesOverview(targetId))
+			invalidate({ refetchCurrentSeries: false })
 		},
 		onError: (error) => {
 			console.error('Failed to merge series', error)
@@ -149,7 +164,7 @@ export default function MergeSeriesSection({ seriesId }: Props) {
 			<div>
 				<Heading size="sm">{t(`${LOCALE_BASE}.heading`)}</Heading>
 				<Text size="sm" variant="muted">
-					{t(`${LOCALE_BASE}.description`)}
+					{t(isVirtual ? `${LOCALE_BASE}.descriptionVirtual` : `${LOCALE_BASE}.description`)}
 				</Text>
 			</div>
 
@@ -185,13 +200,15 @@ export default function MergeSeriesSection({ seriesId }: Props) {
 			{mergedSources.length > 0 && (
 				<div className="gap-y-2 flex flex-col">
 					<Text size="sm" variant="muted">
-						{t(`${LOCALE_BASE}.mergedSources`)}
+						{t(isVirtual ? `${LOCALE_BASE}.mergedSourcesVirtual` : `${LOCALE_BASE}.mergedSources`)}
 					</Text>
 					<ul className="list-inside list-disc">
 						{mergedSources.map(({ name, path }) => (
-							<li key={path}>
+							// a merged metadata series has no folder, only its name
+							<li key={path ?? `name:${name}`}>
 								<Text size="sm" className="inline">
-									{name} <span className="text-muted-foreground">({path})</span>
+									{name}
+									{path && <span className="text-muted-foreground"> ({path})</span>}
 								</Text>
 							</li>
 						))}

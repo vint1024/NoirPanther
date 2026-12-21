@@ -1,9 +1,8 @@
 import { fileURLToPath } from 'node:url'
 import { constants as zlibConstants } from 'node:zlib'
 
-import babel from '@rolldown/plugin-babel'
 import tailwindcss from '@tailwindcss/vite'
-import react, { reactCompilerPreset } from '@vitejs/plugin-react'
+import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { compression, defineAlgorithm } from 'vite-plugin-compression2'
 import { VitePWA } from 'vite-plugin-pwa'
@@ -15,6 +14,7 @@ import { name, version } from './package.json'
 
 // https://vitejs.dev/config/
 export default defineConfig({
+	base: './',
 	build: {
 		assetsDir: './assets',
 		manifest: true,
@@ -76,8 +76,8 @@ export default defineConfig({
 	},
 	plugins: [
 		tailwindcss(),
-		react(),
-		babel({ presets: [reactCompilerPreset()] }),
+		react({ compiler: true }),
+
 		tsconfigPaths({ tsConfigPath: ['tsconfig.json', '../../packages/browser/tsconfig.json'] }),
 		compression({
 			include: [/\.(js|mjs|json|css|html|svg|xml|wasm)$/i],
@@ -93,7 +93,7 @@ export default defineConfig({
 			],
 		}),
 		VitePWA({
-			// We manually register in src/index.tsx to add idle scheduling and script preflight checks.
+			// Register at runtime so the worker URL and scope follow the configured base path.
 			injectRegister: null,
 			// 'prompt' (without an actual prompt): a new service worker installs and WAITS, so the
 			// running page keeps its own (still cached) assets and is never reloaded mid-session.
@@ -106,18 +106,22 @@ export default defineConfig({
 			workbox: {
 				inlineWorkboxRuntime: true,
 				navigateFallbackDenylist: [
-					/^\/api(?:\/|$)/,
-					/^\/opds(?:\/|$)/,
-					/^\/kobo(?:\/|$)/,
-					/^\/koreader(?:\/|$)/,
+					/\/api(?:\/|$)/,
+					/\/opds(?:\/|$)/,
+					/\/kobo(?:\/|$)/,
+					/\/koreader(?:\/|$)/,
 				],
 				maximumFileSizeToCacheInBytes: 6 * 1024 * 1024, // 6MB
 			},
 			outDir: '../dist',
-			base: '/',
+			base: './',
 			// TODO(pwa): Add more manifest definitions for better overall experience
 			manifest: {
+				// NoirPanther: the id stays 'stump' so home-screen installs keep their identity; scope
+				// and start_url are upstream's (relative to the manifest, so sub-paths work)
 				id: 'stump',
+				scope: '../',
+				start_url: '../',
 				name: 'NoirPanther',
 				short_name: 'NoirPanther',
 				description: 'NoirPanther book server',
@@ -125,24 +129,26 @@ export default defineConfig({
 				background_color: '#0b0a10',
 				icons: [
 					{
-						src: '/assets/favicon-16x16.png',
+						src: './favicon-16x16.png',
 						sizes: '16x16',
 						type: 'image/png',
 					},
 					{
-						src: '/assets/favicon-192x192.png',
+						src: './favicon-192x192.png',
 						sizes: '192x192',
 						type: 'image/png',
 					},
 					{
-						src: '/assets/favicon-512x512.png',
+						src: './favicon-512x512.png',
 						sizes: '512x512',
 						type: 'image/png',
 						purpose: 'any maskable',
 					},
 				],
 			},
-			manifestFilename: 'manifest.webmanifest',
+			// upstream (0.1.16) serves it from /assets (its own route, `spa.rs`); the icons above and
+			// scope/start_url are relative to that location
+			manifestFilename: 'assets/manifest.webmanifest',
 		}),
 		reactFallbackThrottlePlugin(),
 	],

@@ -1,8 +1,11 @@
 use async_graphql::{Context, ID, Object, Result};
 use chrono::Utc;
 use models::{
-	entity::{favorite_series, library, library_config, media, series, series_merge},
-	shared::enums::{FileStatus, UserPermission},
+	entity::{
+		favorite_series, library, library_config, media, media_metadata, series,
+		series_merge, series_name_merge,
+	},
+	shared::enums::{FileStatus, SeriesKind, UserPermission},
 };
 use sea_orm::{
 	ActiveValue::Set,
@@ -17,6 +20,7 @@ use stump_core::{
 	},
 	job::StumpJob,
 	media::analysis::{AnalysisJobConfig, MediaAnalysisJobScope},
+	metadata::membership::resolve_series_membership,
 };
 
 use crate::{
@@ -267,7 +271,10 @@ impl SeriesMutation {
 				.await?
 				.ok_or("Series not found")?;
 
-		core.enqueue(StumpJob::series_scan(model.id, model.path, None))
+		let path = model.path.ok_or(
+			"Virtual series cannot be scanned as a directory; scan its library instead",
+		)?;
+		core.enqueue(StumpJob::series_scan(model.id, path, None))
 			.await?;
 
 		Ok(true)
@@ -356,6 +363,17 @@ impl SeriesMutation {
 		{
 			return Err("Series can only be merged within the same library".into());
 		}
+		// Folder series are merged by folder, virtual ones (metadata-organized libraries,
+		// Stump 0.1.16) by name — the two kinds do not mix
+		let is_virtual = target.kind == SeriesKind::Virtual;
+		if sources
+			.iter()
+			.any(|source| (source.kind == SeriesKind::Virtual) != is_virtual)
+		{
+			return Err(
+				"Folder series and metadata series cannot be merged together".into(),
+			);
+		}
 
 		let txn = conn.begin().await?;
 
@@ -366,25 +384,56 @@ impl SeriesMutation {
 				.exec(&txn)
 				.await?;
 
-			// If the source was itself a merge target, re-point its absorbed
-			// folders at the new target so chained merges stay resolvable
-			series_merge::Entity::update_many()
-				.col_expr(
-					series_merge::Column::TargetSeriesId,
-					Expr::value(target.id.clone()),
-				)
-				.filter(series_merge::Column::TargetSeriesId.eq(source.id.clone()))
-				.exec(&txn)
+			if is_virtual {
+				let library_id = target
+					.library_id
+					.clone()
+					.ok_or("The series has no library")?;
+				// Names merged into the source now belong to the new target
+				series_name_merge::Entity::update_many()
+					.col_expr(
+						series_name_merge::Column::TargetSeriesId,
+						Expr::value(target.id.clone()),
+					)
+					.filter(
+						series_name_merge::Column::TargetSeriesId.eq(source.id.clone()),
+					)
+					.exec(&txn)
+					.await?;
+				// Books naming the source series resolve to the target from now on
+				series_name_merge::ActiveModel {
+					library_id: Set(library_id),
+					target_series_id: Set(target.id.clone()),
+					source_name: Set(source.name.clone()),
+					..Default::default()
+				}
+				.insert(&txn)
 				.await?;
+			} else {
+				let source_path = source
+					.path
+					.clone()
+					.ok_or("A folder series without a folder cannot be merged")?;
+				// If the source was itself a merge target, re-point its absorbed
+				// folders at the new target so chained merges stay resolvable
+				series_merge::Entity::update_many()
+					.col_expr(
+						series_merge::Column::TargetSeriesId,
+						Expr::value(target.id.clone()),
+					)
+					.filter(series_merge::Column::TargetSeriesId.eq(source.id.clone()))
+					.exec(&txn)
+					.await?;
 
-			series_merge::ActiveModel {
-				target_series_id: Set(target.id.clone()),
-				source_path: Set(source.path.clone()),
-				source_name: Set(source.name.clone()),
-				..Default::default()
+				series_merge::ActiveModel {
+					target_series_id: Set(target.id.clone()),
+					source_path: Set(source_path),
+					source_name: Set(source.name.clone()),
+					..Default::default()
+				}
+				.insert(&txn)
+				.await?;
 			}
-			.insert(&txn)
-			.await?;
 
 			series::Entity::delete_by_id(source.id.clone())
 				.exec(&txn)
@@ -424,17 +473,60 @@ impl SeriesMutation {
 			.filter(series_merge::Column::TargetSeriesId.eq(target.id.clone()))
 			.all(conn)
 			.await?;
-		if merges.is_empty() {
+		let name_merges = series_name_merge::Entity::find()
+			.filter(series_name_merge::Column::TargetSeriesId.eq(target.id.clone()))
+			.all(conn)
+			.await?;
+		if merges.is_empty() && name_merges.is_empty() {
 			return Err("This series has no merged folders to restore".into());
 		}
 
 		let txn = conn.begin().await?;
 
+		// Virtual series (metadata-organized libraries) come back by name: forget the merge,
+		// then the books whose metadata names the old series resolve to a series of that name
+		// again — the same resolver the scanner uses creates it
+		if !name_merges.is_empty() {
+			series_name_merge::Entity::delete_many()
+				.filter(series_name_merge::Column::TargetSeriesId.eq(target.id.clone()))
+				.exec(&txn)
+				.await?;
+		}
+		for merge in &name_merges {
+			let (ids, _) = resolve_series_membership(
+				&txn,
+				&merge.library_id,
+				&[Some(merge.source_name.clone())],
+			)
+			.await?;
+			let Some(Some(restored_id)) = ids.into_iter().next() else {
+				continue;
+			};
+			media::Entity::update_many()
+				.col_expr(media::Column::SeriesId, Expr::value(restored_id))
+				.filter(media::Column::SeriesId.eq(target.id.clone()))
+				.filter(
+					media::Column::Id.in_subquery(
+						Query::select()
+							.column(media_metadata::Column::MediaId)
+							.from(media_metadata::Entity)
+							.and_where(
+								media_metadata::Column::Series
+									.eq(merge.source_name.clone()),
+							)
+							.to_owned(),
+					),
+				)
+				.exec(&txn)
+				.await?;
+		}
+
 		for merge in &merges {
 			let restored = series::ActiveModel {
 				id: Set(Uuid::new_v4().to_string()),
 				name: Set(merge.source_name.clone()),
-				path: Set(merge.source_path.clone()),
+				path: Set(Some(merge.source_path.clone())),
+				kind: Set(SeriesKind::Filesystem),
 				status: Set(FileStatus::Ready),
 				library_id: Set(target.library_id.clone()),
 				created_at: Set(Utc::now().into()),
@@ -478,7 +570,7 @@ impl SeriesMutation {
 
 		tracing::debug!(
 			target_id = %target.id,
-			restored = merges.len(),
+			restored = merges.len() + name_merges.len(),
 			"Un-merged series"
 		);
 

@@ -198,7 +198,7 @@ export function ComboBox({
 		...((label || description) && { className: 'flex flex-col gap-2' }),
 	}
 
-	/* eslint-disable react-hooks/refs */
+	/* oxlint-disable react/refs */
 	const contentStyle = {
 		...(size === 'full'
 			? {
@@ -207,7 +207,7 @@ export function ComboBox({
 			: {}),
 		...(wrapperStyle || {}),
 	}
-	/* eslint-enable react-hooks/refs */
+	/* oxlint-enable react/refs */
 
 	const topDescription = description && descriptionPosition === 'top'
 	const bottomDescription = description && descriptionPosition === 'bottom'
@@ -264,7 +264,7 @@ export function ComboBox({
 						'max-h-96 p-0 z-1000 overflow-hidden',
 						wrapperClassName,
 					)}
-					// eslint-disable-next-line react-hooks/refs
+					// oxlint-disable-next-line react/refs
 					style={contentStyle}
 					portal={false}
 				>

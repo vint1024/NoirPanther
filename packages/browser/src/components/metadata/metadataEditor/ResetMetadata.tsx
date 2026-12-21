@@ -16,9 +16,10 @@ import { useTranslate } from '@/hooks/useTranslate'
 type Props = {
 	onConfirmReset: (impact: MetadataResetImpact) => void
 	isDisabled?: boolean
+	isVirtual?: boolean
 }
 
-export default function ResetMetadata({ onConfirmReset, isDisabled }: Props) {
+export default function ResetMetadata({ onConfirmReset, isDisabled, isVirtual }: Props) {
 	const { t } = useTranslate()
 	const [showConfirmation, setShowConfirmation] = useState(false)
 
@@ -66,7 +67,11 @@ export default function ResetMetadata({ onConfirmReset, isDisabled }: Props) {
 					<RadioGroup.CardItem
 						label={t('components.metadata.metadataEditor.ResetMetadata.booksLabel')}
 						value="BOOKS"
-						description={t('components.metadata.metadataEditor.ResetMetadata.booksDescription')}
+						description={t(
+							isVirtual
+								? 'components.metadata.metadataEditor.ResetMetadata.booksDescriptionVirtual'
+								: 'components.metadata.metadataEditor.ResetMetadata.booksDescription',
+						)}
 						className={cn('rounded-t-none border-0 bg-background hover:bg-muted/50', {
 							'bg-muted/70 hover:bg-muted/70': impact === MetadataResetImpact.Books,
 						})}
@@ -76,7 +81,9 @@ export default function ResetMetadata({ onConfirmReset, isDisabled }: Props) {
 						label={t('components.metadata.metadataEditor.ResetMetadata.everythingLabel')}
 						value="EVERYTHING"
 						description={t(
-							'components.metadata.metadataEditor.ResetMetadata.everythingDescription',
+							isVirtual
+								? 'components.metadata.metadataEditor.ResetMetadata.everythingDescriptionVirtual'
+								: 'components.metadata.metadataEditor.ResetMetadata.everythingDescription',
 						)}
 						className={cn('rounded-t-none border-0 bg-background hover:bg-muted/50', {
 							'bg-muted/70 hover:bg-muted/70': impact === MetadataResetImpact.Everything,

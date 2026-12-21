@@ -17,8 +17,14 @@ vi.mock('@/stores/user', () => ({
 	useLocalPreferencesStore: (select: (store: { textCase: string }) => unknown) =>
 		select({ textCase: 'titleCase' }),
 }))
+const invalidateQueries = vi.hoisted(() => vi.fn())
 vi.mock('@tanstack/react-query', () => ({
-	useQueryClient: () => ({ invalidateQueries: vi.fn() }),
+	useQueryClient: () => ({ invalidateQueries }),
+}))
+const navigate = vi.hoisted(() => vi.fn())
+vi.mock('react-router', () => ({ useNavigate: () => navigate }))
+vi.mock('@/paths', () => ({
+	usePaths: () => ({ seriesOverview: (id: string) => `/series/${id}/books` }),
 }))
 
 const SERIES_ID = 'series-1'
@@ -26,9 +32,12 @@ const SERIES_ID = 'series-1'
 const merge = vi.fn()
 const unmerge = vi.fn()
 
-const setup = ({ mergedSources = [] as { name: string; path: string }[] } = {}) => {
+const setup = ({ mergedSources = [] as { name: string; path: string | null }[] } = {}) => {
 	vi.mocked(useSDK).mockReturnValue({
-		sdk: { cacheKey: (key: string) => [key], cacheKeys: {} },
+		sdk: {
+			cacheKey: (key: string) => [key],
+			cacheKeys: { series: 'series', seriesById: 'seriesById', libraries: 'libraries' },
+		},
 	} as any)
 	vi.mocked(useSuspenseGraphQL).mockReturnValue({
 		data: {
@@ -82,6 +91,25 @@ describe('MergeSeriesSection', () => {
 		const options = screen.getAllByRole('option').map((option) => option.textContent)
 		expect(options).not.toContain('This very series')
 		expect(options).toContain('The target series')
+	})
+
+	// The merged series no longer exists: staying on its settings page, or refetching it from
+	// there, ended on the 404 page although the merge had worked
+	it('goes to the target series after a merge and does not refetch the merged one', () => {
+		setup()
+		const [, options] = vi.mocked(useGraphQLMutation).mock.calls[0]!
+		;(options as any).onSuccess({}, { targetId: 'series-2', sourceIds: [SERIES_ID] })
+
+		expect(navigate).toHaveBeenCalledWith('/series/series-2/books')
+		expect(invalidateQueries).toHaveBeenCalledWith({
+			queryKey: ['seriesById'],
+			refetchType: 'none',
+		})
+	})
+
+	it('lists a merged metadata series by its name alone, it has no folder', () => {
+		setup({ mergedSources: [{ name: 'Disc World', path: null }] })
+		expect(screen.getByText('Disc World')).toBeInTheDocument()
 	})
 
 	it('merges this series into the chosen target', async () => {

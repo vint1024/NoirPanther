@@ -3,10 +3,10 @@ import { usePrevious } from '@stump/components'
 import { graphql, InterfaceLayout, MediaFilterInput, MediaOrderBy } from '@stump/graphql'
 import { useQueryClient } from '@tanstack/react-query'
 import { Suspense, useCallback, useEffect, useMemo, useState } from 'react'
-import { Helmet } from 'react-helmet'
 import { useMediaMatch } from 'rooks'
 import { useShallow } from 'zustand/react/shallow'
 
+import { AppTitle } from '@/AppTitle'
 import { BookCard, BookTable } from '@/components/book'
 import { defaultBookColumnSort } from '@/components/book/table'
 import DynamicCardGrid from '@/components/container/DynamicCardGrid'
@@ -32,6 +32,7 @@ import { EntityTableColumnConfiguration } from '@/components/table'
 import TableOrGridLayout from '@/components/TableOrGridLayout'
 import useIsInView from '@/hooks/useIsInView'
 import { usePreferences } from '@/hooks/usePreferences'
+import { useTranslate } from '@/hooks/useTranslate'
 import { useBooksLayout } from '@/stores/layout'
 
 import BooksAlphabet from '../book/BooksAlphabet'
@@ -131,6 +132,7 @@ function getQueryKey(
 }
 
 function BookSearchScene() {
+	const { t } = useTranslate()
 	const isMobile = useMediaMatch('(max-width: 768px)')
 	const [containerRef, isInView] = useIsInView<HTMLDivElement>()
 	const {
@@ -366,9 +368,7 @@ function BookSearchScene() {
 			}}
 		>
 			<div className="pb-4 md:pb-0 flex flex-1 flex-col">
-				<Helmet>
-					<title>NoirPanther | Books</title>
-				</Helmet>
+				<AppTitle title={t('sidebar.buttons.books')} />
 
 				<section ref={containerRef} id="grid-top-indicator" className="h-0" />
 

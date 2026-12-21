@@ -215,7 +215,7 @@
         "preferNativePdf": "Prefer Native PDF",
         "preferMinimalReader": "Prefer Minimal Reader",
         "disableDismissGesture": "Disable Dismiss Gesture",
-        "incognitoReading": "Incognito Reading",
+        "disableProgressTracking": "Disable Progress Tracking",
         "maxPageViewingSeconds": {
           "label": "Page Viewing Seconds Limit",
           "errors": {
@@ -816,6 +816,19 @@
               "label": "Recursive Series",
               "description": "Each folder at any level recursively is a single series"
             }
+          },
+          "mode": {
+            "label": "Mode",
+            "filesystem": {
+              "label": "Filesystem",
+              "description": "Group books into series using their folders and a filesystem pattern"
+            },
+            "metadata": {
+              "label": "Metadata",
+              "description": "Scan every folder and group books by their series metadata, if present"
+            },
+            "processingRequired": "Processing metadata is required to organize a library via metadata",
+            "noOneshots": "Metadata libraries use metadata for oneshot organization"
           }
         },
         "viewOptions": {
@@ -1139,9 +1152,9 @@
         "sections": {
           "cleanLibrary": {
             "heading": "Clean Library",
-            "description": "Remove all media and series that cannot be located on disk",
+            "description": "Remove missing books and series, and empty series",
             "disclaimerTitle": "No files will be deleted",
-            "disclaimer": "While this action will not delete any files, it will permanently delete all records relating to media and series which have a missing status",
+            "disclaimer": "This action removes database records for missing books and series, and for empty series. Files on disk will not be deleted.",
             "confirmation": {
               "label": "Clean Library",
               "text": "Are you sure you want to clean this library?",
@@ -1154,7 +1167,7 @@
             "missingEntitiesTable": {
               "columns": {
                 "id": "ID",
-                "path": "Path",
+                "path": "Path or name",
                 "type": "Type"
               },
               "types": {
@@ -1162,8 +1175,8 @@
                 "SERIES": "Series",
                 "LIBRARY": "Library"
               },
-              "emptyHeading": "Nothing is missing for this library",
-              "emptySubtitle": "All files referenced in the database were located on disk"
+              "emptyHeading": "Nothing to clean for this library",
+              "emptySubtitle": "All files were located on disk and there are no empty series"
             }
           },
           "deleteLibrary": {
@@ -3179,6 +3192,8 @@
         "button": "Merge into",
         "limitHint": "Showing the first {{limit}} matches — refine the search to find others",
         "mergedSources": "Folders merged into this series:",
+        "descriptionVirtual": "Move every book of this series into another series in the same library. The books' metadata is not changed: books that name this series keep going to the target series. Merges can be undone from the target series",
+        "mergedSourcesVirtual": "Series merged into this series:",
         "unmergeAll": "Unmerge all",
         "toasts": {
           "merged": "Series merged",
@@ -3504,8 +3519,10 @@
             "seriesDescription": "Remove only this series' metadata",
             "booksLabel": "Books",
             "booksDescription": "Remove all the metadata for books in this series",
+            "booksDescriptionVirtual": "Remove book metadata and make these books standalone",
             "everythingLabel": "Everything",
             "everythingDescription": "Remove all the metadata for everything related to this series",
+            "everythingDescriptionVirtual": "Remove series and book metadata and make these books standalone",
             "cannotBeUndone": "This action cannot be undone",
             "permanentWarning": "This will permanently delete all metadata for the selected items. You will need to trigger a custom scan to regenerate the metadata"
           },
@@ -4367,6 +4384,7 @@
   },
   "shared": {
     "common": {
+      "standaloneBooks": "Standalone Books",
       "add": "Add",
       "andXMoreTrailing": "...and {{count}} more",
       "cancel": "Cancel",
@@ -4468,6 +4486,8 @@
       "dismiss": "Dismiss",
       "download": "Download",
       "downloaded": "Downloaded",
+      "queued": "Queued",
+      "jobFinished": "Job finished",
       "downloads": "Downloads",
       "done": "Done",
       "enabled": "Enabled",
@@ -4873,6 +4893,7 @@
         "premadeThemes": "Premade Themes",
         "highlight": "Highlight"
       },
+      "compactReaderLayout": "Compact Reader Layout",
       "pageMargins": "Page Margins"
     },
     "formatSeriesPosition": {
@@ -4965,10 +4986,17 @@
       }
     },
     "errors": {
+    	"reportIssue": "Report Issue",
       "unknown": "Unknown Error",
       "bookNotFound": {
         "title": "Book Not Found",
         "description": "The book you are looking for could not be found. It may have been deleted or moved"
+      },
+      "serverCompatibility": {
+        "heading": "Server Compatibility Issue",
+        "fallbackMessage": "The server's API is not compatible with this version of the mobile app",
+        "http405": "The server responded with a 405 code, you may need to update your deployed instance",
+        "malformedResponse": "The server returned a response that this version of the mobile app did not understand"
       },
       "serverConnectFailed": {
         "heading": "Failed to Connect",

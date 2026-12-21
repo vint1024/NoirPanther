@@ -36,6 +36,7 @@ handful of features on top. Everything Stump does, it does.
 - [Disclaimer](#disclaimer)
 - [License](#license)
 - [Attribution](#attribution)
+
 </details>
 
 ## Install with Docker Compose
@@ -46,8 +47,8 @@ Registry — no login required:
 | Tag                                      | What you get                                                    |
 | ---------------------------------------- | --------------------------------------------------------------- |
 | `ghcr.io/vint1024/noirpanther:latest`    | the newest release                                              |
-| `ghcr.io/vint1024/noirpanther:0.1.14`    | the newest fork revision built on Stump 0.1.14                  |
-| `ghcr.io/vint1024/noirpanther:0.1.14-r2` | exactly this release (pinned — updates only when you change it) |
+| `ghcr.io/vint1024/noirpanther:0.1.16`    | the newest fork revision built on Stump 0.1.16                  |
+| `ghcr.io/vint1024/noirpanther:0.1.16-r1` | exactly this release (pinned — updates only when you change it) |
 
 ### With the built-in SQLite database
 
@@ -157,7 +158,8 @@ docker compose pull && docker compose up -d
 - **Installable as a home-screen app (PWA)** — proper manifest and icons, a "remember me" login,
   search on the home screen, and lists that return to where you left them
 - **Multiple folders per library**, so one library can span several paths
-- **Reversible series merging** — fold scattered folders into one series and undo it later
+- **Reversible series merging** — fold scattered folders into one series and undo it later; in
+  libraries organized by metadata, series are merged by name
 - **Content access rules** — hide books and series from a user by tag, genre or publisher
 - **Read-only users can read EPUBs** — streamed page by page, no download permission needed, with
   an encrypted offline mode for the mobile app
@@ -189,10 +191,11 @@ for the details:
 - Smart lists, reading progress and statistics
 - A reading timeline and journal per book (since Stump 0.1.11)
 - A reading stats page in the web interface (since Stump 0.1.13)
+- Libraries organized by the series named in the files instead of by folders (since Stump 0.1.15)
 
 ## Versioning and updates
 
-Releases are numbered **`<Stump version>-r<N>`**: `0.1.14-r1` is built from Stump `0.1.14`, and
+Releases are numbered **`<Stump version>-r<N>`**: `0.1.16-r1` is built from Stump `0.1.16`, and
 `r1` is the first fork revision on top of it. So the first half tells you which Stump you are getting.
 
 The server checks this repository's releases and tells the owner in **Settings → Server → General**

@@ -12,6 +12,7 @@ use axum::{
 };
 use base64::{Engine as _, engine::general_purpose::URL_SAFE_NO_PAD};
 use chrono::Utc;
+use graphql::error_message::FORBIDDEN_ACTION;
 use models::entity::{server_config, user};
 use models::services::user::create_user_with_preferences;
 use sea_orm::{
@@ -43,10 +44,6 @@ const OIDC_STATE_COOKIE_SECURE_NAME: &str = "__Host-stump_oidc_transaction";
 // ^ https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie#cookie_prefixes
 const OIDC_STATE_COOKIE_PATH: &str = "/api/v2/auth/oidc";
 const OIDC_STATE_TTL_SECONDS: u32 = 300;
-// NoirPanther: this fix is taken from upstream ahead of its release, where it sits on top of
-// sub-path support (#1522, `config.base_path`). Stump 0.1.14 has no base path, so it is empty
-// here; take upstream's lines back when the merge that brings #1522 arrives.
-const BASE_PATH: &str = "";
 
 pub(crate) fn mount() -> Router<AppState> {
 	Router::new().nest(
@@ -171,7 +168,7 @@ async fn authorize(
 		&state_cookie,
 		secure_cookie,
 		OIDC_STATE_TTL_SECONDS,
-		BASE_PATH,
+		&config.base_path,
 	)?;
 	response.headers_mut().insert(SET_COOKIE, cookie);
 	response
@@ -343,6 +340,18 @@ async fn callback(
 			APIError::InternalServerError("Database error".to_string())
 		})?;
 
+	if existing_user
+		.as_ref()
+		.is_some_and(|u| u.deleted_at.is_some())
+	{
+		let user = existing_user
+			.as_ref()
+			.map(|u| u.username.clone())
+			.unwrap_or_else(|| claims.email.clone());
+		tracing::warn!(?user, "Soft-deleted user attempted login via OIDC");
+		return Err(APIError::Forbidden(FORBIDDEN_ACTION.to_string()));
+	}
+
 	let (user_model, is_new_user) = if let Some(user) = existing_user {
 		tracing::debug!(user_id = %user.id, "Existing OIDC user logging in");
 		// TODO(oidc): Re-download avatar from provider if the picture URL has changed?
@@ -484,10 +493,10 @@ async fn callback(
 			with_oidc_callback_headers(
 				Redirect::temporary(&redirect_url),
 				secure_cookie,
-				BASE_PATH,
+				&config.base_path,
 			)
 		} else {
-			with_oidc_callback_headers(Json(token), secure_cookie, BASE_PATH)
+			with_oidc_callback_headers(Json(token), secure_cookie, &config.base_path)
 		}
 	} else {
 		session
@@ -498,7 +507,11 @@ async fn callback(
 				APIError::InternalServerError("Session error".to_string())
 			})?;
 		tracing::debug!(user_id = %user_model.id, "Created session for OIDC user");
-		with_oidc_callback_headers(Redirect::temporary("/"), secure_cookie, BASE_PATH)
+		with_oidc_callback_headers(
+			Redirect::temporary(&format!("{}/", config.base_path)),
+			secure_cookie,
+			&config.base_path,
+		)
 	}
 }
 
@@ -547,11 +560,81 @@ async fn get_frontend_url(
 		APIError::InternalServerError("Missing server config".to_string()),
 	)?;
 
-	Ok(config
+	let public_url = config
 		.public_url
 		.map(|url| url.trim().trim_end_matches('/').to_string())
-		.filter(|url| !url.is_empty())
-		.unwrap_or_else(|| service.url()))
+		.filter(|url| !url.is_empty());
+
+	Ok(match public_url {
+		Some(url) => append_base_path(&url, &service.base_path),
+		None => service.url(),
+	})
+}
+
+/// Appends a `base_path` to the path component of a given URL.
+///
+/// This function parses the path segment of the URL and handles the following cases:
+/// - Returns the original URL unchanged if `base_path` is empty.
+/// - Prevents duplicate appending if the URL path already equals `base_path` or starts with `base_path/`.
+/// - Trims trailing slashes at the join point to avoid double slashes (`//`), while preserving query parameters (`?`) and fragments (`#`).
+///
+/// # Arguments
+///
+/// * `url` - The original full URL string (e.g., `"https://example.com"`).
+/// * `base_path` - The base path to append, expected to start with `/` (e.g., `"/api"`).
+///
+/// # Returns
+///
+/// A new `String` containing the URL with `base_path` appended.
+///
+/// # Examples
+///
+/// ```ignore
+/// // 1. Appends path while preserving query parameters and fragments
+/// assert_eq!(
+///     append_base_path("https://example.com", "/api"),
+///     "https://example.com"
+/// );
+///
+/// // 2. Handles trailing slashes cleanly without creating double slashes
+/// assert_eq!(
+///     append_base_path("https://example.com", "/api"),
+///     "https://example.comapi"
+/// );
+///
+/// // 3. Idempotency: avoids duplicating base_path if already present
+/// assert_eq!(
+///     append_base_path("https://example.comapi/users", "/api"),
+///     "https://example.comapi/users"
+/// );
+/// ```
+fn append_base_path(url: &str, base_path: &str) -> String {
+	if base_path.is_empty() {
+		return url.to_string();
+	}
+
+	let authority_end = url.find("://").and_then(|scheme_end| {
+		url[scheme_end + 3..].find('/').map(|i| scheme_end + 3 + i)
+	});
+	let path_start = authority_end.unwrap_or(url.len());
+	let path_end = url[path_start..]
+		.find(['?', '#'])
+		.map(|i| path_start + i)
+		.unwrap_or(url.len());
+	let path = &url[path_start..path_end];
+
+	if path == base_path
+		|| path.starts_with(&format!("{}/", base_path.trim_end_matches('/')))
+	{
+		url.to_string()
+	} else {
+		format!(
+			"{}{}{}",
+			url[..path_end].trim_end_matches('/'),
+			base_path,
+			&url[path_end..]
+		)
+	}
 }
 // ^ the url resolution is opposite to what i do elsewhere, e.g. for epub resource
 // fetching. i _think_ this is correct here tho since the redirects is handled
@@ -679,7 +762,39 @@ mod tests {
 		HostDetails {
 			host: "stump.example.com".to_string(),
 			scheme: "https".to_string(),
+			base_path: String::new(),
 		}
+	}
+
+	#[tokio::test]
+	async fn test_unset_public_url_includes_subpath() {
+		let db = setup_db(None).await;
+		let mut service = service();
+		service.base_path = "/stump".to_string();
+		assert_eq!(
+			get_frontend_url(&db, service).await.unwrap(),
+			"https://stump.example.com/stump"
+		);
+	}
+
+	#[test]
+	fn public_url_includes_base_path_without_duplicating_it() {
+		assert_eq!(
+			append_base_path("https://stump.example.com", "/stump"),
+			"https://stump.example.com/stump"
+		);
+		assert_eq!(
+			append_base_path("https://stump.example.com/proxy", "/stump"),
+			"https://stump.example.com/proxy/stump"
+		);
+		assert_eq!(
+			append_base_path("https://stump.example.com/stump/", "/stump"),
+			"https://stump.example.com/stump/"
+		);
+		assert_eq!(
+			append_base_path("https://stump.example.com", ""),
+			"https://stump.example.com"
+		);
 	}
 
 	#[tokio::test]

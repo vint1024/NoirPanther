@@ -1,4 +1,4 @@
-import { LibraryPattern } from '@stump/graphql'
+import { LibraryPattern, OrganizationMode } from '@stump/graphql'
 import { useFormContext, useWatch } from 'react-hook-form'
 import { match } from 'ts-pattern'
 
@@ -82,6 +82,19 @@ export default function LibraryReview() {
 			<ReviewSection stepIndex={0}>
 				<ReviewItem label={t(getLabelKey('name'))} value={state.name} />
 				<ReviewItem label={t(getLabelKey('path'))} value={state.path} />
+				{/* NoirPanther: the library's other folders (A1), one per line */}
+				{!!state.extraPaths?.length && (
+					<ReviewItem
+						label={t('createOrUpdateLibraryForm.fields.extraPaths.label')}
+						value={
+							<span className="flex flex-col items-end">
+								{state.extraPaths.map((path) => (
+									<span key={path}>{path}</span>
+								))}
+							</span>
+						}
+					/>
+				)}
 				<ReviewItem label={t(getLabelKey('oneshotsDirectory'))} value={state.oneshotsDirectory} />
 				<ReviewItem label={t(getLabelKey('description'))} value={state.description} />
 				<ReviewItem
@@ -100,13 +113,22 @@ export default function LibraryReview() {
 
 			<ReviewSection stepIndex={1}>
 				<ReviewItem
-					label={t(getLabelKey('pattern'))}
+					label={t('createOrUpdateLibraryForm.fields.organization.mode.label')}
 					value={t(
-						state.libraryPattern === LibraryPattern.CollectionBased
-							? getPatternKey('COLLECTION_BASED')
-							: getPatternKey('SERIES_BASED'),
+						`createOrUpdateLibraryForm.fields.organization.mode.${state.organizationMode === OrganizationMode.Metadata ? 'metadata' : 'filesystem'}.label`,
 					)}
 				/>
+
+				{state.organizationMode !== OrganizationMode.Metadata && (
+					<ReviewItem
+						label={t(getLabelKey('pattern'))}
+						value={t(
+							state.libraryPattern === LibraryPattern.CollectionBased
+								? getPatternKey('COLLECTION_BASED')
+								: getPatternKey('SERIES_BASED'),
+						)}
+					/>
+				)}
 
 				<ReviewItem
 					label={t(getLabelKey('ignoreRules'))}

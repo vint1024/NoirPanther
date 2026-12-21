@@ -5,6 +5,7 @@ use axum::{
 	body::Body,
 	extract::State,
 	http::{HeaderMap, HeaderValue, Request, header},
+	response::Html,
 	response::IntoResponse,
 	response::Response,
 	routing::get,
@@ -20,12 +21,9 @@ use crate::{
 
 pub const FAVICON: &str = "/favicon.ico";
 const SW: &str = "/sw.js";
-/// Web app manifest emitted by vite-plugin-pwa at the dist root. Without an explicit
-/// route it fell through to the SPA fallback and came back as index.html, so iOS
-/// could not read the app name/icons when adding the site to the home screen.
-const MANIFEST: &str = "/manifest.webmanifest";
 const INDEX: &str = "/";
 const INDEX_HTML: &str = "/index.html";
+const MANIFEST: &str = "/assets/manifest.webmanifest";
 const ASSETS: &str = "/assets";
 const DIST: &str = "/dist";
 
@@ -114,14 +112,6 @@ pub(crate) fn mount(app_state: AppState) -> Router<AppState> {
 				.precompressed_br()
 				.precompressed_gzip(),
 		);
-
-	let spa_fallback = ServiceBuilder::new()
-		.layer(SetResponseHeaderLayer::if_not_present(
-			header::CACHE_CONTROL,
-			HeaderValue::from_static("no-cache"),
-		))
-		.service(ServeFile::new(dist_path.join("index.html")));
-
 	Router::new()
 		.route(INDEX, get(index_html))
 		.route(INDEX_HTML, get(index_html))
@@ -130,8 +120,8 @@ pub(crate) fn mount(app_state: AppState) -> Router<AppState> {
 		.route(MANIFEST, get(serve_manifest))
 		.nest_service(ASSETS, static_assets)
 		.nest_service(DIST, dist_files)
-		.fallback_service(spa_fallback)
-		// applied last so it covers every route above, including the SPA fallback
+		.fallback(get(index_html))
+		// NoirPanther: applied last so it covers every route above, including the fallback
 		.layer(security_headers())
 }
 
@@ -153,11 +143,19 @@ async fn favicon(
 	Ok(response)
 }
 
-async fn index_html(
-	State(ctx): State<AppState>,
-	headers: HeaderMap,
-) -> APIResult<impl IntoResponse> {
-	serve_with_no_cache(ctx, headers, "index.html").await
+async fn index_html(State(ctx): State<AppState>) -> APIResult<impl IntoResponse> {
+	let html =
+		tokio::fs::read_to_string(Path::new(&ctx.config.client_dir).join("index.html"))
+			.await
+			.map_err(|e| APIError::InternalServerError(e.to_string()))?;
+	Ok((
+		[(header::CACHE_CONTROL, "no-cache, no-store, must-revalidate")],
+		Html(index_with_base_path(&html, &ctx.config.base_path)),
+	))
+}
+
+fn index_with_base_path(html: &str, base_path: &str) -> String {
+	html.replacen("<head>", &format!("<head><base href=\"{base_path}/\">"), 1)
 }
 
 async fn serve_sw(
@@ -171,12 +169,7 @@ async fn serve_manifest(
 	State(ctx): State<AppState>,
 	headers: HeaderMap,
 ) -> APIResult<impl IntoResponse> {
-	let mut response = serve_with_no_cache(ctx, headers, "manifest.webmanifest").await?;
-	response.headers_mut().insert(
-		header::CONTENT_TYPE,
-		HeaderValue::from_static("application/manifest+json"),
-	);
-	Ok(response)
+	serve_with_no_store(ctx, headers, "assets/manifest.webmanifest").await
 }
 
 async fn serve_with_no_cache(
@@ -184,6 +177,21 @@ async fn serve_with_no_cache(
 	headers: HeaderMap,
 	path: &str,
 ) -> APIResult<Response> {
+	let mut response = serve_dist_file(ctx, headers, path).await?;
+	response.headers_mut().insert(
+		header::CACHE_CONTROL,
+		HeaderValue::from_static("no-cache, no-store, must-revalidate"),
+	);
+
+	Ok(response)
+}
+
+async fn serve_with_no_store(
+	ctx: AppState,
+	headers: HeaderMap,
+	path: &str,
+) -> APIResult<Response> {
+	// Manifest and bootstrap must bypass caches.
 	let mut response = serve_dist_file(ctx, headers, path).await?;
 	response.headers_mut().insert(
 		header::CACHE_CONTROL,

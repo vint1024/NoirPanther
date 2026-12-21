@@ -1,8 +1,8 @@
 import { useSuspenseGraphQL } from '@stump/client'
 import { ButtonOrLink, Card, cx, Heading, Text } from '@stump/components'
 import { graphql, UserBookClubsSceneQuery } from '@stump/graphql'
-import { Helmet } from 'react-helmet'
 
+import { AppTitle } from '@/AppTitle'
 import { SceneContainer } from '@/components/container'
 import { useTranslate } from '@/hooks/useTranslate'
 import { usePaths } from '@/paths'
@@ -115,9 +115,7 @@ export default function UserBookClubsScene() {
 		<SceneContainer
 			className={cx({ 'flex h-full items-center justify-center': !bookClubs?.length })}
 		>
-			<Helmet>
-				<title>NoirPanther | {t('scenes.bookClub.UserBookClubsScene.helmet')}</title>
-			</Helmet>
+			<AppTitle title={t('scenes.bookClub.UserBookClubsScene.helmet')} />
 
 			{renderContent()}
 		</SceneContainer>

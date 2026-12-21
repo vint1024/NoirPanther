@@ -1,4 +1,5 @@
 mod book_clubs;
+mod club_roles_migration;
 mod content_rules;
 mod epub_streaming;
 mod libraries;

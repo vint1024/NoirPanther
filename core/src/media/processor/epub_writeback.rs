@@ -428,6 +428,7 @@ mod tests {
 		fixtures::get_test_epub_path,
 		processor::{MediaProcessor, epub::EpubProcessor},
 	};
+	use models::shared::enums::OrganizationMode;
 
 	fn temp_copy_of_fixture(test_name: &str) -> PathBuf {
 		let dir = std::env::temp_dir().join("stump-writeback-tests");
@@ -488,7 +489,7 @@ mod tests {
 
 		// The file must still be a valid epub Stump can process
 		let metadata = EpubProcessor
-			.process_metadata(Path::new(&path_str))
+			.process_metadata(Path::new(&path_str), OrganizationMode::Filesystem)
 			.expect("still processable")
 			.expect("has metadata");
 		assert_eq!(metadata.title.as_deref(), Some("Новое название"));
@@ -507,7 +508,7 @@ mod tests {
 		let path_str = path.to_string_lossy().to_string();
 
 		let before = EpubProcessor
-			.process_metadata(Path::new(&path_str))
+			.process_metadata(Path::new(&path_str), OrganizationMode::Filesystem)
 			.unwrap()
 			.unwrap();
 		// Only change the title — language etc. must survive
@@ -518,7 +519,7 @@ mod tests {
 		write_metadata_to_epub(&path_str, &writeback, false).expect("writeback ok");
 
 		let after = EpubProcessor
-			.process_metadata(Path::new(&path_str))
+			.process_metadata(Path::new(&path_str), OrganizationMode::Filesystem)
 			.unwrap()
 			.unwrap();
 		assert_eq!(after.title.as_deref(), Some("Only Title Changed"));

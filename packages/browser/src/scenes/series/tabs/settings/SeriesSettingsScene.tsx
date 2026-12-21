@@ -1,6 +1,6 @@
 import { useGraphQLMutation, useSDK, useSuspenseGraphQL } from '@stump/client'
 import { Button, ConfirmationModal } from '@stump/components'
-import { graphql, MetadataResetImpact, UserPermission } from '@stump/graphql'
+import { graphql, MetadataResetImpact, SeriesKind, UserPermission } from '@stump/graphql'
 import { useQueryClient } from '@tanstack/react-query'
 import { Suspense, useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
@@ -15,6 +15,7 @@ import { SettingsSection } from '@/components/sharedLayout'
 import { useAppContext } from '@/context'
 import { useTranslate } from '@/hooks/useTranslate'
 import { usePaths } from '@/paths'
+import { invalidateThumbnailQueries } from '@/utils/query'
 
 import MergeSeriesSection from './MergeSeriesSection'
 
@@ -65,7 +66,10 @@ export default function SeriesSettingsScene() {
 		id: series.id ?? '',
 	})
 
-	const { mutate: resetMetadata } = useGraphQLMutation(resetMetadataMutation)
+	const queryClient = useQueryClient()
+	const { mutate: resetMetadata } = useGraphQLMutation(resetMetadataMutation, {
+		onSuccess: () => invalidateThumbnailQueries(queryClient),
+	})
 
 	const client = useQueryClient()
 	const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
@@ -85,8 +89,19 @@ export default function SeriesSettingsScene() {
 	})
 
 	const handleResetMetadata = useCallback(
-		(impact: MetadataResetImpact) => resetMetadata({ id: series.id, impact }),
-		[resetMetadata, series.id],
+		(impact: MetadataResetImpact) =>
+			resetMetadata(
+				{ id: series.id, impact },
+				{
+					onSuccess: () => {
+						// resetting the books of a virtual series takes them all out of it, which deletes it
+						if (series.kind === SeriesKind.Virtual && impact !== MetadataResetImpact.Series) {
+							navigate(paths.librarySeries(series.library.id))
+						}
+					},
+				},
+			),
+		[resetMetadata, series.id, series.kind, series.library.id, navigate, paths],
 	)
 
 	useEffect(() => {
@@ -112,7 +127,10 @@ export default function SeriesSettingsScene() {
 				description={t('seriesSettingsScene.metadata.description')}
 				actions={
 					checkPermission(UserPermission.EditMetadata) && (
-						<ResetMetadata onConfirmReset={handleResetMetadata} />
+						<ResetMetadata
+							isVirtual={series.kind === SeriesKind.Virtual}
+							onConfirmReset={handleResetMetadata}
+						/>
 					)
 				}
 			>
@@ -121,7 +139,10 @@ export default function SeriesSettingsScene() {
 
 			{checkPermission(UserPermission.ManageLibrary) && (
 				<Suspense>
-					<MergeSeriesSection seriesId={seriesById.id} />
+					<MergeSeriesSection
+						seriesId={seriesById.id}
+						isVirtual={series.kind === SeriesKind.Virtual}
+					/>
 				</Suspense>
 			)}
 

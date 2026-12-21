@@ -9,6 +9,8 @@ import { useShallow } from 'zustand/react/shallow'
 
 import { invalidateThumbnailQueries } from '@/utils/query'
 
+import { useTranslate } from './useTranslate'
+
 const subscription = graphql(`
 	subscription UseCoreEvent {
 		readEvents {
@@ -16,14 +18,6 @@ const subscription = graphql(`
 			... on CreatedManySeries {
 				count
 				libraryId
-			}
-			... on CreatedMedia {
-				id
-				seriesId
-			}
-			... on CreatedOrUpdatedManyMedia {
-				count
-				seriesId
 			}
 			... on DiscoveredMissingLibrary {
 				id
@@ -79,11 +73,13 @@ export function useCoreEvent({ liveRefetch, onConnectionWithServerChanged }: Par
 	const client = useQueryClient()
 
 	const { sdk } = useSDK()
+	const { translate } = useTranslate()
+	const jobFinishedText = translate('shared.common.jobFinished')
 
 	const onPayloadReceived = useCallback(
 		(payload: UseCoreEventSubscription) =>
-			eventHandler(payload.readEvents, { store, client, sdk, liveRefetch }),
-		[store, client, sdk, liveRefetch],
+			eventHandler(payload.readEvents, { store, client, sdk, liveRefetch, jobFinishedText }),
+		[store, client, sdk, liveRefetch, jobFinishedText],
 	)
 
 	const [, dispose] = useGraphQLSubscription(subscription, {
@@ -120,11 +116,13 @@ type EventHandlerParams = {
 	client: QueryClient
 	sdk: Api
 	liveRefetch?: boolean
+	/** The server announces every finished job with this same English text */
+	jobFinishedText: string
 }
 
 const eventHandler = async (
 	event: UseCoreEventSubscription['readEvents'],
-	{ store, client, sdk, liveRefetch }: EventHandlerParams,
+	{ store, client, sdk, liveRefetch, jobFinishedText }: EventHandlerParams,
 ) => {
 	const { __typename } = event
 
@@ -138,7 +136,8 @@ const eventHandler = async (
 				store.removeJob(event.id)
 				await client.invalidateQueries({ queryKey: [sdk.cacheKeys.jobs], exact: false })
 				if (event.status === JobStatus.Completed) {
-					toast.success(event.message || 'Job completed')
+					const hasOwnMessage = event.message && event.message !== 'Job finished'
+					toast.success(hasOwnMessage ? event.message : jobFinishedText)
 				}
 			} else {
 				store.upsertJob(event)
@@ -155,12 +154,10 @@ const eventHandler = async (
 				])
 			}
 			break
+		case 'CreatedMedia':
 		case 'CreatedOrUpdatedManyMedia':
 			if (liveRefetch) {
-				await client.invalidateQueries({
-					predicate: ({ queryKey: [rootKey] }) =>
-						typeof rootKey === 'string' && ['series', 'media'].includes(rootKey.toLowerCase()),
-				})
+				await invalidateThumbnailQueries(client)
 			}
 			break
 		case 'JobOutput':
@@ -173,7 +170,7 @@ const eventHandler = async (
 
 const handleJobOutput = async (
 	{ output }: Extract<UseCoreEventSubscription['readEvents'], { __typename: 'JobOutput' }>,
-	{ client, sdk }: Omit<EventHandlerParams, 'store' | 'liveRefetch'>,
+	{ client, sdk }: Pick<EventHandlerParams, 'client' | 'sdk'>,
 ) => {
 	if (output.__typename === 'ThumbnailGenerationOutput') {
 		await invalidateThumbnailQueries(client)

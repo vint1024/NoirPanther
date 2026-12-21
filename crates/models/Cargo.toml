@@ -20,8 +20,10 @@ uuid.workspace = true
 
 filter-gen = { path = "../../crates/macros/filter-gen" }
 # Raw FFI to register custom SQLite functions (Unicode-aware lower); the
-# version must stay in lockstep with the one sqlx-sqlite links against
-libsqlite3-sys = "0.30"
+# version must stay in lockstep with the one sqlx-sqlite links against. Upstream (0.1.16)
+# needs the bundled SQLite >= 3.53 that 0.38 brings: its migrations use
+# `ALTER TABLE … ALTER COLUMN`, and 0.30 pulled the whole build back to SQLite 3.46
+libsqlite3-sys = "0.38"
 
 [dev-dependencies]
 tokio.workspace = true
