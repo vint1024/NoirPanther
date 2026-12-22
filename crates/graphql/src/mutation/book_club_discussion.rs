@@ -11,6 +11,7 @@ use models::{
 use sea_orm::{ActiveValue::Set, ColumnTrait, IntoActiveModel, QueryFilter, prelude::*};
 
 use crate::{
+	club_words::refuse_unacceptable_words,
 	data::{AuthContext, CoreContext},
 	guard::PermissionGuard,
 	input::book_club::{BookClubDiscussionInput, EditMessageInput, SendMessageInput},
@@ -82,6 +83,8 @@ impl BookClubDiscussionMutation {
 			}
 		}
 
+		refuse_unacceptable_words(conn, &[Some(&input.content)]).await?;
+
 		let message = book_club_discussion_message::ActiveModel {
 			id: Set(Uuid::new_v4().to_string()),
 			content: Set(input.content),
@@ -141,6 +144,8 @@ impl BookClubDiscussionMutation {
 		if !can_edit {
 			return Err("You can only edit your own messages".into());
 		}
+
+		refuse_unacceptable_words(conn, &[Some(&input.content)]).await?;
 
 		let mut active_model = message.into_active_model();
 		active_model.content = Set(input.content);

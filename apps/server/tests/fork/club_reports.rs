@@ -758,3 +758,92 @@ async fn suggestions(app: &TestApp, who: &TestUser) -> Vec<String> {
 		.map(|s| s["id"].as_str().unwrap().to_string())
 		.collect()
 }
+
+const SEND: &str = "mutation($talk: ID!, $text: String!) {
+	sendMessage(discussionId: $talk, input: { content: $text }) { id content }
+}";
+const SET_FILTER: &str =
+	"mutation($on: Boolean!) { updateClubWordFilter(enabled: $on) { clubWordFilter } }";
+const REFUSED: &str = "CLUB_WORDS_REFUSED";
+
+fn code(response: &Value) -> Option<&str> {
+	response["errors"][0]["extensions"]["code"].as_str()
+}
+
+#[tokio::test]
+async fn the_word_filter_is_off_until_the_server_owner_turns_it_on() {
+	let app = TestApp::new_with_default_user().await;
+	let club = setup(&app).await;
+	let rude = json!({ "talk": TALK, "text": "what the f*ck" });
+
+	let config = app
+		.execute_gql("query { serverConfig { clubWordFilter } }", None)
+		.await;
+	assert_eq!(config["data"]["serverConfig"]["clubWordFilter"], false);
+	data(&app, &club.troll, SEND, rude.clone()).await;
+
+	// a member doesn't decide for the server
+	let refused = ask(&app, &club.creator, SET_FILTER, json!({ "on": true })).await;
+	assert!(refused.get("errors").is_some(), "{refused:#}");
+	data(&app, &club.troll, SEND, rude.clone()).await;
+
+	let on = app
+		.execute_gql(SET_FILTER, Some(json!({ "on": true })))
+		.await;
+	assert_eq!(on["data"]["updateClubWordFilter"]["clubWordFilter"], true);
+	let refused = ask(&app, &club.troll, SEND, rude.clone()).await;
+	assert_eq!(code(&refused), Some(REFUSED), "{refused:#}");
+
+	app.execute_gql(SET_FILTER, Some(json!({ "on": false })))
+		.await;
+	data(&app, &club.troll, SEND, rude).await;
+}
+
+#[tokio::test]
+async fn with_the_word_filter_on_nothing_rude_is_written_into_a_club() {
+	let app = TestApp::new_with_default_user().await;
+	let club = setup(&app).await;
+	app.execute_gql(SET_FILTER, Some(json!({ "on": true })))
+		.await;
+
+	let sent = data(
+		&app,
+		&club.reader,
+		SEND,
+		json!({ "talk": TALK, "text": "Moby Dick страхует хлеб" }),
+	)
+	.await;
+	let id = sent["sendMessage"]["id"].as_str().unwrap().to_string();
+
+	let refused = ask(
+		&app,
+		&club.reader,
+		"mutation($id: ID!, $text: String!) {
+			editMessage(messageId: $id, input: { content: $text }) { id }
+		}",
+		json!({ "id": id, "text": "Да иди ты нахуй" }),
+	)
+	.await;
+	assert_eq!(code(&refused), Some(REFUSED), "{refused:#}");
+	let messages = chat(&app, &club.moderator).await;
+	assert_eq!(messages.len(), 1);
+	assert_eq!(messages[0]["content"], "Moby Dick страхует хлеб");
+
+	for input in [
+		json!({ "title": "Fuck", "author": "Someone" }),
+		json!({ "title": "A book", "author": "Мудак" }),
+		json!({ "title": "A book", "author": "Someone", "notes": "kill yourself" }),
+	] {
+		let refused = ask(
+			&app,
+			&club.reader,
+			"mutation($club: ID!, $input: SuggestBookInput!) {
+				suggestBook(bookClubId: $club, input: $input) { id }
+			}",
+			json!({ "club": CLUB, "input": input }),
+		)
+		.await;
+		assert_eq!(code(&refused), Some(REFUSED), "{refused:#}");
+	}
+	assert!(suggestions(&app, &club.moderator).await.is_empty());
+}

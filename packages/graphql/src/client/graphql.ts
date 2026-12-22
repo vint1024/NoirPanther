@@ -179,6 +179,17 @@ export type AuthorSeries = {
   title: Scalars['String']['output'];
 };
 
+/** NoirPanther: a person the caller has blocked */
+export type BlockedUser = {
+  __typename?: 'BlockedUser';
+  avatarUrl?: Maybe<Scalars['String']['output']>;
+  blockedAt: Scalars['DateTime']['output'];
+  /** What they go by in a club the caller is in too — the name the caller blocked them under */
+  displayName?: Maybe<Scalars['String']['output']>;
+  id: Scalars['ID']['output'];
+  username: Scalars['String']['output'];
+};
+
 export type BookClub = {
   __typename?: 'BookClub';
   /** All books in the club's queue, ordered by position */
@@ -377,6 +388,77 @@ export enum BookClubMemberRole {
   Creator = 'CREATOR',
   Member = 'MEMBER',
   Moderator = 'MODERATOR'
+}
+
+/** NoirPanther: what several people may have reported, as one item for the club's moderators */
+export type BookClubReport = {
+  __typename?: 'BookClubReport';
+  bookClub: BookClub;
+  /**
+   * May the caller remove that person from the club? (its admins and the server owner, and
+   * never the club's creator)
+   */
+  canRemoveMember: Scalars['Boolean']['output'];
+  /** What it said when it was reported; nothing for a report about a person */
+  content?: Maybe<Scalars['String']['output']>;
+  /** When it was reported last */
+  createdAt: Scalars['DateTime']['output'];
+  /** The discussion a reported message is in */
+  discussion?: Maybe<BookClubDiscussion>;
+  /** The latest report about it — `resolveBookClubReport` takes this and closes them all */
+  id: Scalars['ID']['output'];
+  kind: BookClubReportKind;
+  /** The person it is about */
+  member?: Maybe<BookClubMember>;
+  messageId?: Maybe<Scalars['String']['output']>;
+  /** Why, without repeats */
+  reasons: Array<BookClubReportReason>;
+  /** Who reported it: their names in the club, or on the server */
+  reportedBy: Array<Scalars['String']['output']>;
+  suggestionId?: Maybe<Scalars['String']['output']>;
+};
+
+export enum BookClubReportAction {
+  /** Delete the message or the suggestion */
+  DeleteContent = 'DELETE_CONTENT',
+  /** Nothing wrong with it */
+  Dismiss = 'DISMISS',
+  /** Remove the person from the club, with everything they wrote there */
+  RemoveMember = 'REMOVE_MEMBER'
+}
+
+export type BookClubReportInput = {
+  kind: BookClubReportKind;
+  reason: BookClubReportReason;
+  /** The id of the message, the suggestion or the member */
+  targetId: Scalars['ID']['input'];
+};
+
+/** NoirPanther: what a report is about */
+export enum BookClubReportKind {
+  Member = 'MEMBER',
+  Message = 'MESSAGE',
+  Suggestion = 'SUGGESTION'
+}
+
+/** What became of a report — a second one, or one about something already gone, is no error */
+export enum BookClubReportOutcome {
+  AlreadySent = 'ALREADY_SENT',
+  /** Deleted by its author or a moderator in the meantime */
+  Gone = 'GONE',
+  Sent = 'SENT'
+}
+
+/** NoirPanther: why something in a book club was reported */
+export enum BookClubReportReason {
+  /** Insults, harassment */
+  Abuse = 'ABUSE',
+  Other = 'OTHER',
+  /** Sexual content */
+  Sexual = 'SEXUAL',
+  Spam = 'SPAM',
+  /** Threats, violence */
+  Violence = 'VIOLENCE'
 }
 
 /** The status of a book suggestion */
@@ -2165,6 +2247,11 @@ export type Mutation = {
   analyzeSeries: Scalars['Boolean']['output'];
   /** Archive or unarchive a discussion (Moderator+) */
   archiveDiscussion: Scalars['Boolean']['output'];
+  /**
+   * Stop seeing a person's messages, reactions, book suggestions and invitations, on every
+   * device. They aren't told
+   */
+  blockUser: Scalars['Boolean']['output'];
   cancelJob: Scalars['Boolean']['output'];
   /**
    * Delete media and series from a library that match one of the following conditions:
@@ -2379,10 +2466,20 @@ export type Mutation = {
   renameTag: Tag;
   /** Reorder uncompleted books in the club's queue. Completed books cannot be reordered since they are effectively archived */
   reorderBooks: BookClub;
+  /**
+   * Report a message, a suggestion or a member to the club's moderators and the server owner.
+   * What the caller reports is no longer shown to them
+   */
+  reportBookClubContent: BookClubReportOutcome;
   /** resets the elapsed seconds for all reading sessions in the current readthrough, if there is one */
   resetElapsedSeconds: Scalars['Boolean']['output'];
   resetLibraryMetadata: Library;
   resetSeriesMetadata: Series;
+  /**
+   * Decide on a report (the club's moderators and the server owner). Closes every open report
+   * about the same thing
+   */
+  resolveBookClubReport: Scalars['Boolean']['output'];
   respondToBookClubInvitation: BookClubInvitation;
   /** Enqueue a scan job for every library which the authenticated user has access to */
   scanAllLibraries: Scalars['Boolean']['output'];
@@ -2431,6 +2528,8 @@ export type Mutation = {
   toggleReaction: Scalars['Boolean']['output'];
   /** Toggle like on a suggestion */
   toggleSuggestionLike: Scalars['Boolean']['output'];
+  /** See a blocked person again */
+  unblockUser: Scalars['Boolean']['output'];
   /**
    * Undo every merge into the given series: each absorbed folder becomes its
    * own series again (with its original name) and its books move back
@@ -2440,6 +2539,8 @@ export type Mutation = {
   updateAnnotation: MediaAnnotation;
   updateApiKey: Apikey;
   updateBookClub: BookClub;
+  /** NoirPanther: whether the book clubs refuse messages with obscene words, slurs and threats */
+  updateClubWordFilter: ServerConfigModel;
   /** Rename a custom emoji */
   updateCustomEmoji: CustomEmoji;
   updateEmailDevice: RegisteredEmailDevice;
@@ -2614,6 +2715,11 @@ export type MutationAnalyzeSeriesArgs = {
 export type MutationArchiveDiscussionArgs = {
   archived: Scalars['Boolean']['input'];
   discussionId: Scalars['ID']['input'];
+};
+
+
+export type MutationBlockUserArgs = {
+  userId: Scalars['ID']['input'];
 };
 
 
@@ -3059,6 +3165,11 @@ export type MutationReorderBooksArgs = {
 };
 
 
+export type MutationReportBookClubContentArgs = {
+  input: BookClubReportInput;
+};
+
+
 export type MutationResetElapsedSecondsArgs = {
   id: Scalars['ID']['input'];
 };
@@ -3073,6 +3184,12 @@ export type MutationResetLibraryMetadataArgs = {
 export type MutationResetSeriesMetadataArgs = {
   id: Scalars['ID']['input'];
   impact: MetadataResetImpact;
+};
+
+
+export type MutationResolveBookClubReportArgs = {
+  action: BookClubReportAction;
+  reportId: Scalars['ID']['input'];
 };
 
 
@@ -3170,6 +3287,11 @@ export type MutationToggleSuggestionLikeArgs = {
 };
 
 
+export type MutationUnblockUserArgs = {
+  userId: Scalars['ID']['input'];
+};
+
+
 export type MutationUnmergeSeriesArgs = {
   id: Scalars['ID']['input'];
 };
@@ -3189,6 +3311,11 @@ export type MutationUpdateApiKeyArgs = {
 export type MutationUpdateBookClubArgs = {
   id: Scalars['ID']['input'];
   input: UpdateBookClubInput;
+};
+
+
+export type MutationUpdateClubWordFilterArgs = {
+  enabled: Scalars['Boolean']['input'];
 };
 
 
@@ -3764,6 +3891,8 @@ export type Query = {
   authorSeriesByName?: Maybe<AuthorSeries>;
   /** Get a paginated list of authors with optional search filter */
   authors: PaginatedAuthorResponse;
+  /** The people the caller has blocked, the latest first */
+  blockedUsers: Array<BlockedUser>;
   /** Get a club book by ID */
   bookClubBook: BookClubBook;
   bookClubById: BookClub;
@@ -3794,6 +3923,12 @@ export type Query = {
    * correctly without dupes/skips) — for clubs with many past reads.
    */
   bookClubPreviousBooks: CursorPaginatedBookClubBookResponse;
+  /**
+   * Open reports for the caller to decide on, the latest first: of one club, or of every club
+   * they moderate (for the server owner — every club there is). A report about the caller is
+   * left to the others
+   */
+  bookClubReports: Array<BookClubReport>;
   /** Get a single suggestion by ID */
   bookClubSuggestion: BookClubBookSuggestion;
   /** Get all suggestions for a book club */
@@ -3994,6 +4129,11 @@ export type QueryBookClubMembersArgs = {
 export type QueryBookClubPreviousBooksArgs = {
   bookClubId: Scalars['ID']['input'];
   pagination?: CursorPagination;
+};
+
+
+export type QueryBookClubReportsArgs = {
+  bookClubId?: InputMaybe<Scalars['ID']['input']>;
 };
 
 
@@ -4888,6 +5028,8 @@ export type SeriesStats = {
 
 export type ServerConfigModel = {
   __typename?: 'ServerConfigModel';
+  /** NoirPanther: the book clubs refuse messages with obscene words, slurs and threats */
+  clubWordFilter: Scalars['Boolean']['output'];
   id: Scalars['Int']['output'];
   initialWalSetupComplete: Scalars['Boolean']['output'];
   publicUrl?: Maybe<Scalars['String']['output']>;
@@ -7567,6 +7709,18 @@ export type TestEmailerMutationVariables = Exact<{
 
 
 export type TestEmailerMutation = { __typename?: 'Mutation', testEmailer: boolean };
+
+export type ServerClubWordFilterUpdateMutationVariables = Exact<{
+  enabled: Scalars['Boolean']['input'];
+}>;
+
+
+export type ServerClubWordFilterUpdateMutation = { __typename?: 'Mutation', updateClubWordFilter: { __typename?: 'ServerConfigModel', clubWordFilter: boolean } };
+
+export type ServerClubWordFilterQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type ServerClubWordFilterQuery = { __typename?: 'Query', serverConfig: { __typename?: 'ServerConfigModel', clubWordFilter: boolean } };
 
 export type ServerEmojisSectionQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -15488,6 +15642,20 @@ export const TestEmailerDocument = new TypedDocumentString(`
   testEmailer(config: $config, recipient: $recipient)
 }
     `) as unknown as TypedDocumentString<TestEmailerMutation, TestEmailerMutationVariables>;
+export const ServerClubWordFilterUpdateDocument = new TypedDocumentString(`
+    mutation ServerClubWordFilterUpdate($enabled: Boolean!) {
+  updateClubWordFilter(enabled: $enabled) {
+    clubWordFilter
+  }
+}
+    `) as unknown as TypedDocumentString<ServerClubWordFilterUpdateMutation, ServerClubWordFilterUpdateMutationVariables>;
+export const ServerClubWordFilterDocument = new TypedDocumentString(`
+    query ServerClubWordFilter {
+  serverConfig {
+    clubWordFilter
+  }
+}
+    `) as unknown as TypedDocumentString<ServerClubWordFilterQuery, ServerClubWordFilterQueryVariables>;
 export const ServerEmojisSectionDocument = new TypedDocumentString(`
     query ServerEmojisSection {
   customEmojis {

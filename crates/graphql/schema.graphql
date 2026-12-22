@@ -2420,6 +2420,8 @@ type Mutation {
 	updateNotifier(id: Int!, input: NotifierInput!): Notifier!
 	deleteNotifier(id: Int!): Notifier!
 	updatePublicUrl(publicUrl: String!): ServerConfigModel!
+	"NoirPanther: whether the book clubs refuse messages with obscene words, slurs and threats"
+	updateClubWordFilter(enabled: Boolean!): ServerConfigModel!
 	createScheduledJob(input: CreateScheduledJobInput!): ScheduledJob!
 	updateScheduledJob(id: Int!, input: UpdateScheduledJobInput!): ScheduledJob!
 	deleteScheduledJob(id: Int!): Boolean!
@@ -3630,6 +3632,8 @@ type ServerConfigModel {
 	id: Int!
 	publicUrl: String
 	initialWalSetupComplete: Boolean!
+	"NoirPanther: the book clubs refuse messages with obscene words, slurs and threats"
+	clubWordFilter: Boolean!
 }
 
 union SessionEvent = Bookmark | MediaAnnotation

@@ -2253,6 +2253,11 @@
               "description": "The URL that your server is accessible from outside your network",
               "updateFailed": "Failed to update the URL",
               "updateSuccess": "Public URL updated"
+            },
+            "clubWordFilter": {
+              "label": "Word filter in book clubs",
+              "description": "Messages and book suggestions with obscene words, slurs or threats aren't sent, in English and Russian",
+              "updateFailed": "Failed to change the word filter"
             }
           },
           "customEmojis": {

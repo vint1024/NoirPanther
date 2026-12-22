@@ -168,7 +168,7 @@ docker compose pull && docker compose up -d
   collections, comic languages, and manga that opens right-to-left by itself
 - **Book clubs** — enabled and built to work with large clubs; people join by accepting an
   invitation, never by being added; members can report messages and people to the club's
-  moderators and block whoever they don't want to read
+  moderators and block whoever they don't want to read; an optional word filter
 - **PostgreSQL-ready** — the upstream queries that only worked on SQLite are fixed, and there is a
   script to move an existing SQLite database over
 - **Sign-in throttling that cannot be weaponised** — a run of wrong passwords blocks that address

@@ -39,11 +39,9 @@ async fn setup_epub(app: &TestApp) -> (media::Model, PathBuf) {
 		.join("book.epub")
 		.canonicalize()
 		.expect("book.epub fixture");
-	let target = std::env::temp_dir().join(format!(
-		"np-writeback-{}-{}.epub",
-		std::process::id(),
-		book.id
-	));
+	// (a name of its own: the tests run at once, and their books have the same id)
+	let target =
+		std::env::temp_dir().join(format!("np-writeback-{}.epub", uuid::Uuid::new_v4()));
 	std::fs::copy(&fixture, &target).expect("copy the fixture");
 
 	let mut active = book.clone().into_active_model();

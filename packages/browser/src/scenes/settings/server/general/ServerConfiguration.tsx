@@ -2,6 +2,7 @@ import { NewCard } from '@stump/components'
 
 import { useTranslate } from '@/hooks/useTranslate'
 
+import ServerClubWordFilter from './ServerClubWordFilter'
 import ServerEmojisSection from './ServerEmojisSection'
 import ServerPublicURL from './ServerPublicURL'
 
@@ -16,6 +17,8 @@ export function ServerConfiguration() {
 			>
 				<ServerPublicURL />
 			</NewCard.Row>
+
+			<ServerClubWordFilter />
 
 			<ServerEmojisSection />
 		</NewCard>

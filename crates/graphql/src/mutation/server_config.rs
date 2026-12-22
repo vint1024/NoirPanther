@@ -38,4 +38,23 @@ impl ServerConfigMutation {
 		let updated_config = config.update(conn).await?;
 		Ok(updated_config)
 	}
+
+	/// NoirPanther: whether the book clubs refuse messages with obscene words, slurs and threats
+	#[graphql(guard = "PermissionGuard::one(UserPermission::ManageServer)")]
+	async fn update_club_word_filter(
+		&self,
+		ctx: &Context<'_>,
+		enabled: bool,
+	) -> Result<server_config::Model> {
+		let conn = ctx.data::<CoreContext>()?.conn.as_ref();
+
+		let mut config = server_config::Entity::find()
+			.one(conn)
+			.await?
+			.ok_or("Server configuration not found")?
+			.into_active_model();
+		config.club_word_filter = Set(enabled);
+
+		Ok(config.update(conn).await?)
+	}
 }

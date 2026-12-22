@@ -21,6 +21,9 @@ pub struct Model {
 	#[sea_orm(column_type = "Text", nullable)]
 	#[graphql(skip)]
 	pub jwt_refresh_secret: Option<String>,
+	/// NoirPanther: the book clubs refuse messages with obscene words, slurs and threats
+	#[sea_orm(default_value = false)]
+	pub club_word_filter: bool,
 }
 
 #[derive(FromQueryResult)]

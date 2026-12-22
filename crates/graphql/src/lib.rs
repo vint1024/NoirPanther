@@ -1,3 +1,4 @@
+mod club_words;
 pub mod data;
 pub mod error_message;
 pub mod filter;

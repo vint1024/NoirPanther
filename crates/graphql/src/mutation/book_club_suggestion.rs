@@ -13,6 +13,7 @@ use models::{
 use sea_orm::{ActiveValue::Set, ColumnTrait, IntoActiveModel, QueryFilter, prelude::*};
 
 use crate::{
+	club_words::refuse_unacceptable_words,
 	data::{AuthContext, CoreContext},
 	guard::PermissionGuard,
 	input::book_club::SuggestBookInput,
@@ -47,6 +48,16 @@ impl BookClubSuggestionMutation {
 				"You must provide either a book_id or both title and author".into()
 			);
 		}
+
+		refuse_unacceptable_words(
+			conn,
+			&[
+				input.title.as_deref(),
+				input.author.as_deref(),
+				input.notes.as_deref(),
+			],
+		)
+		.await?;
 
 		let suggestion = book_club_book_suggestion::ActiveModel {
 			id: Set(Uuid::new_v4().to_string()),
