@@ -6,6 +6,7 @@ use models::{
 use sea_orm::{IntoActiveModel, TransactionTrait, prelude::*};
 
 use crate::{
+	club_words::{chosen_name, refuse_unacceptable_words},
 	data::{AuthContext, CoreContext},
 	guard::{BookClubRoleGuard, PermissionGuard},
 	input::book_club::{CreateBookClubInput, UpdateBookClubInput},
@@ -28,6 +29,20 @@ impl BookClubMutation {
 		let conn = ctx.data::<CoreContext>()?.conn.as_ref();
 
 		// input.validate()?;
+
+		let mut texts = vec![
+			Some(input.name.as_str()),
+			input.slug.as_deref(),
+			input.description.as_deref(),
+			chosen_name(user, input.creator_display_name.as_deref()),
+		];
+		texts.extend(
+			input
+				.member_role_spec
+				.iter()
+				.flat_map(|spec| spec.0.names().map(Some)),
+		);
+		refuse_unacceptable_words(conn, &texts).await?;
 
 		let txn = conn.begin().await?;
 
@@ -56,6 +71,19 @@ impl BookClubMutation {
 		let book_club = get_book_club_for_admin(user, &id, conn)
 			.await?
 			.ok_or("Book club not found or you lack permission to update")?;
+
+		let mut texts = vec![
+			input.name.as_deref(),
+			input.description.as_deref(),
+			input.emoji.as_deref(),
+		];
+		texts.extend(
+			input
+				.member_role_spec
+				.iter()
+				.flat_map(|spec| spec.0.names().map(Some)),
+		);
+		refuse_unacceptable_words(conn, &texts).await?;
 
 		let active_model = input.apply(book_club.into_active_model());
 		let updated_club = active_model.update(conn).await?;

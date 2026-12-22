@@ -16,6 +16,7 @@ slugify.workspace = true
 strum.workspace = true
 thiserror.workspace = true
 tracing.workspace = true
+unicode-normalization = "0.1.22"
 uuid.workspace = true
 
 filter-gen = { path = "../../crates/macros/filter-gen" }

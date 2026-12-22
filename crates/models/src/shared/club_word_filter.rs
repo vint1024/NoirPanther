@@ -9,6 +9,8 @@
 
 use std::iter::once;
 
+use unicode_normalization::UnicodeNormalization;
+
 /// Obscene wherever it stands in a word; no ordinary word has these letters in a row
 const RU_ANYWHERE: &[&str] = &["пизд", "бляд"];
 
@@ -238,22 +240,38 @@ fn is_cyrillic(c: char) -> bool {
 	matches!(c, '\u{0400}'..='\u{04FF}')
 }
 
-/// The text's words in lower case: "ё" as "е", invisible characters dropped, a letter held down
-/// ("бляяяядь") written once
+/// Nothing to see, or a mark over a letter: neither may come between the letters of a word
+fn is_invisible(c: char) -> bool {
+	matches!(
+		c,
+		'\u{00AD}'
+			| '\u{0300}'..='\u{036F}'
+			| '\u{0483}'..='\u{0489}'
+			| '\u{061C}'
+			| '\u{115F}'
+			| '\u{1160}'
+			| '\u{17B4}'
+			| '\u{17B5}'
+			| '\u{180B}'..='\u{180F}'
+			| '\u{200B}'..='\u{200F}'
+			| '\u{202A}'..='\u{202E}'
+			| '\u{2060}'..='\u{206F}'
+			| '\u{20D0}'..='\u{20FF}'
+			| '\u{FE00}'..='\u{FE0F}'
+			| '\u{FEFF}'
+			| '\u{FFF0}'..='\u{FFFB}'
+			| '\u{E0000}'..='\u{E0FFF}'
+	)
+}
+
+/// The text's words in lower case, with letters of other styles ("ｆ", "𝐟") as plain ones: "ё" as
+/// "е", invisible characters dropped, a letter held down ("бляяяядь") written once
 fn split_words(text: &str) -> Vec<Vec<char>> {
 	let mut words = vec![];
 	let mut word: Vec<char> = vec![];
-	for c in text.chars().flat_map(char::to_lowercase).chain(once(' ')) {
+	for c in text.nfkc().flat_map(char::to_lowercase).chain(once(' ')) {
 		match c {
-			// zero-width characters and the soft hyphen
-			'\u{200B}'..='\u{200D}' | '\u{2060}' | '\u{FEFF}' | '\u{00AD}' => {},
-			// "й" and "ё" that came as a letter and its mark
-			'\u{0306}' => {
-				if let Some(last) = word.last_mut().filter(|c| **c == 'и') {
-					*last = 'й';
-				}
-			},
-			'\u{0300}'..='\u{036F}' => {},
+			_ if is_invisible(c) => {},
 			'ё' => word.push('е'),
 			_ if c.is_alphanumeric() || is_mask(c) || matches!(c, '@' | '$') => {
 				word.push(c)
@@ -461,6 +479,15 @@ mod tests {
 			"хууууй",
 			"fuuuuck",
 			"ху\u{200B}й",
+			"fu\u{200E}ck",
+			"f\u{2063}uck",
+			"fuc\u{FE0F}k",
+			"х\u{E0020}уй",
+			// a stress mark, other styles of the same letters
+			"бля\u{0301}дь",
+			"ｆｕｃｋ",
+			"𝐟𝐮𝐜𝐤",
+			"ⓕⓤⓒⓚ",
 			// "й" as a letter and its mark
 			"хуи\u{0306}",
 		]);
@@ -501,6 +528,7 @@ mod tests {
 			"This book is killing me; who will kill you off in chapter 3?",
 			"C#, 10*5, a*b*c, **bold**, #книга, @cat, $5",
 			"стр. 5*, см. с. 12**",
+			"за\u{0301}мок, 👍🏽, 👨\u{200D}👩\u{200D}👧, №5, 1½, ＡＢＣ",
 		]);
 	}
 

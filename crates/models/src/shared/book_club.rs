@@ -51,6 +51,14 @@ impl From<i32> for BookClubMemberRole {
 #[derive(Debug, Clone, Deserialize, Serialize, PartialEq, Eq, FromJsonQueryResult)]
 #[serde(transparent)]
 pub struct BookClubMemberRoleSpec(HashMap<BookClubMemberRole, String>);
+
+impl BookClubMemberRoleSpec {
+	/// NoirPanther: what the club calls its roles
+	pub fn names(&self) -> impl Iterator<Item = &str> {
+		self.0.values().map(String::as_str)
+	}
+}
+
 impl Default for BookClubMemberRoleSpec {
 	fn default() -> Self {
 		let mut map = HashMap::new();

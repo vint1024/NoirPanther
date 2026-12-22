@@ -847,3 +847,158 @@ async fn with_the_word_filter_on_nothing_rude_is_written_into_a_club() {
 	}
 	assert!(suggestions(&app, &club.moderator).await.is_empty());
 }
+
+/// Everything else in a club that is somebody's own words, not only what is said in the chat
+#[tokio::test]
+async fn with_the_word_filter_on_names_and_titles_are_decent_too() {
+	let app = TestApp::new_with_default_user().await;
+	let club = setup(&app).await;
+	app.execute_gql(SET_FILTER, Some(json!({ "on": true })))
+		.await;
+
+	let update = "mutation($club: ID!, $input: UpdateBookClubInput!) {
+		updateBookClub(id: $club, input: $input) { id }
+	}";
+	let talk = "mutation($club: ID!, $input: BookClubDiscussionInput!) {
+		createDiscussion(bookClubId: $club, input: $input) { id }
+	}";
+	let book = "mutation($club: ID!, $input: AddBookToClubInput!) {
+		addBookToClub(bookClubId: $club, input: $input) { id }
+	}";
+	let suggestion = "mutation($club: ID!, $input: SuggestBookInput!) {
+		suggestBook(bookClubId: $club, input: $input) { id }
+	}";
+	let external = |title: &str, url: &str| json!({ "book": { "external": { "title": title, "author": "Someone", "url": url } } });
+	for (query, rude, fine) in [
+		(
+			update,
+			json!({ "name": "Мудаки" }),
+			json!({ "name": "Readers" }),
+		),
+		(
+			update,
+			json!({ "name": "Readers", "description": "For assholes" }),
+			json!({ "name": "Readers", "description": "For everyone" }),
+		),
+		(
+			update,
+			json!({ "name": "Readers", "memberRoleSpec": { "MEMBER": "Bitches" } }),
+			json!({ "name": "Readers", "memberRoleSpec": { "MEMBER": "Friends" } }),
+		),
+		(
+			talk,
+			json!({ "title": "WTF, ｆｕｃｋ", "isPinned": false }),
+			json!({ "title": "Moby Dick", "isPinned": false }),
+		),
+		(
+			book,
+			external("Fuck", "https://example.com"),
+			external("Emma", "https://example.com"),
+		),
+		(
+			book,
+			external("Emma", "https://example.com/fuck-you"),
+			external("Emma", "https://example.com/emma"),
+		),
+		(
+			suggestion,
+			json!({ "title": "Emma", "author": "Austen", "url": "https://fuck.example" }),
+			json!({ "title": "Emma", "author": "Austen", "url": "https://books.example" }),
+		),
+	] {
+		let refused = ask(
+			&app,
+			&club.creator,
+			query,
+			json!({ "club": CLUB, "input": rude }),
+		)
+		.await;
+		assert_eq!(code(&refused), Some(REFUSED), "{rude}: {refused:#}");
+		data(
+			&app,
+			&club.creator,
+			query,
+			json!({ "club": CLUB, "input": fine }),
+		)
+		.await;
+	}
+
+	// the note of whoever decides on a suggestion
+	let decided = ask(
+		&app,
+		&club.creator,
+		"mutation($id: ID!) {
+			updateSuggestionStatus(suggestionId: $id, status: REJECTED, notes: \"bullshit\") { id }
+		}",
+		json!({ "id": suggestions(&app, &club.creator).await[0] }),
+	)
+	.await;
+	assert_eq!(code(&decided), Some(REFUSED), "{decided:#}");
+
+	// a club that would begin with such a name
+	let founder = CreateTestUser {
+		username: "founder".to_string(),
+		password: "password".to_string(),
+		permissions: vec![
+			UserPermission::AccessBookClub,
+			UserPermission::CreateBookClub,
+		],
+		..Default::default()
+	}
+	.insert(&app)
+	.await;
+	let create =
+		"mutation($input: CreateBookClubInput!) { createBookClub(input: $input) { id } }";
+	for (name, goes_by, ok) in [
+		("Fuck off", None, false),
+		("Emma", Some("Мудак"), false),
+		("Emma", Some("Anna"), true),
+	] {
+		let created = ask(
+			&app,
+			&founder,
+			create,
+			json!({ "input": {
+				"name": name, "creatorDisplayName": goes_by, "creatorHideProgress": false
+			} }),
+		)
+		.await;
+		if ok {
+			assert!(created.get("errors").is_none(), "{created:#}");
+		} else {
+			assert_eq!(code(&created), Some(REFUSED), "{created:#}");
+		}
+	}
+}
+
+/// The apps send the username for whoever chose no name, and its owner can't change it there
+#[tokio::test]
+async fn a_username_never_keeps_someone_out_of_a_club() {
+	let app = TestApp::new_with_default_user().await;
+	setup(&app).await;
+	app.execute_gql(SET_FILTER, Some(json!({ "on": true })))
+		.await;
+	let guest = person(&app, "wanker", None).await;
+	book_club_invitation::Entity::insert(book_club_invitation::ActiveModel {
+		id: Set("invited".to_string()),
+		role: Set(BookClubMemberRole::Member),
+		user_id: Set(guest.id.clone()),
+		book_club_id: Set(CLUB.to_string()),
+		..Default::default()
+	})
+	.exec(app.conn())
+	.await
+	.expect("invitation insert");
+
+	let join = "mutation($input: BookClubInvitationResponseInput!) {
+		respondToBookClubInvitation(id: \"invited\", input: $input) { id }
+	}";
+	let as_name = |name: &str| {
+		json!({ "input": {
+			"accept": true, "member": { "userId": guest.id, "displayName": name }
+		} })
+	};
+	let refused = ask(&app, &guest, join, as_name("Asshole")).await;
+	assert_eq!(code(&refused), Some(REFUSED), "{refused:#}");
+	data(&app, &guest, join, as_name("wanker")).await;
+}

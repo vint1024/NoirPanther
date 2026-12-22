@@ -404,6 +404,8 @@ impl BookClubDiscussionMutation {
 			}
 		}
 
+		refuse_unacceptable_words(conn, &[input.title.as_deref()]).await?;
+
 		let discussion = book_club_discussion::ActiveModel {
 			is_locked: Set(false),
 			is_archived: Set(false),

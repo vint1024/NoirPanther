@@ -54,6 +54,7 @@ impl BookClubSuggestionMutation {
 			&[
 				input.title.as_deref(),
 				input.author.as_deref(),
+				input.url.as_deref(),
 				input.notes.as_deref(),
 			],
 		)
@@ -186,6 +187,8 @@ impl BookClubSuggestionMutation {
 		if member.role < BookClubMemberRole::Admin && !user.is_server_owner {
 			return Err("Only admins and above can update suggestion status".into());
 		}
+
+		refuse_unacceptable_words(conn, &[notes.as_deref()]).await?;
 
 		let mut active_model = suggestion.into_active_model();
 		active_model.status = Set(status);

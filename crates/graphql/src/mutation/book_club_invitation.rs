@@ -6,6 +6,7 @@ use models::{
 use sea_orm::{PaginatorTrait, Set, prelude::*};
 
 use crate::{
+	club_words::{chosen_name, refuse_unacceptable_words},
 	data::{AuthContext, CoreContext},
 	guard::PermissionGuard,
 	input::book_club::{
@@ -157,6 +158,8 @@ async fn accept_invitation(
 	// Note: We should never hit this branch because the validator should catch this.
 	// Otherwise, the delete branch above would require another invite to be sent.
 	let member_input = input.ok_or("Accepting an invitation requires a member object")?;
+	let name = chosen_name(user, member_input.display_name.as_deref());
+	refuse_unacceptable_words(conn, &[name]).await?;
 
 	let member = create_member_active_model(user, &invitation, member_input);
 	let _created_member = member.insert(conn).await?;

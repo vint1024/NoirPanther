@@ -6,6 +6,7 @@ use models::{
 use sea_orm::prelude::*;
 
 use crate::{
+	club_words::{chosen_name, refuse_unacceptable_words},
 	data::{AuthContext, CoreContext},
 	guard::{BookClubRoleGuard, PermissionGuard},
 	input::book_club::CreateBookClubMemberInput,
@@ -30,6 +31,8 @@ impl BookClubMemberMutation {
 		let AuthContext { user, .. } = ctx.data::<AuthContext>()?;
 		refuse_adding_someone_else(user, &input)?;
 		let conn = ctx.data::<CoreContext>()?.conn.as_ref();
+		let name = chosen_name(user, input.display_name.as_deref());
+		refuse_unacceptable_words(conn, &[name]).await?;
 		let created_member = input
 			.into_active_model(book_club_id.as_ref())
 			.insert(conn)

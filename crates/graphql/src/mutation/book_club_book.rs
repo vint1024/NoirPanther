@@ -10,6 +10,7 @@ use models::{
 use sea_orm::{Set, TransactionTrait, prelude::*};
 
 use crate::{
+	club_words::refuse_unacceptable_words,
 	data::{AuthContext, CoreContext},
 	guard::PermissionGuard,
 	input::book_club::AddBookToClubInput,
@@ -36,6 +37,14 @@ impl BookClubBookMutation {
 		let book_club = get_book_club_for_admin(user, &book_club_id, conn)
 			.await?
 			.ok_or("Book club not found or you lack permission to add books")?;
+
+		if let BookClubBookVariant::External(book) = &input.book {
+			refuse_unacceptable_words(
+				conn,
+				&[Some(&book.title), Some(&book.author), book.url.as_deref()],
+			)
+			.await?;
+		}
 
 		let txn = conn.begin().await?;
 
