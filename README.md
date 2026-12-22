@@ -48,7 +48,7 @@ Registry — no login required:
 | ---------------------------------------- | --------------------------------------------------------------- |
 | `ghcr.io/vint1024/noirpanther:latest`    | the newest release                                              |
 | `ghcr.io/vint1024/noirpanther:0.1.16`    | the newest fork revision built on Stump 0.1.16                  |
-| `ghcr.io/vint1024/noirpanther:0.1.16-r1` | exactly this release (pinned — updates only when you change it) |
+| `ghcr.io/vint1024/noirpanther:0.1.16-r2` | exactly this release (pinned — updates only when you change it) |
 
 ### With the built-in SQLite database
 
@@ -167,7 +167,8 @@ docker compose pull && docker compose up -d
 - **Better metadata out of files** — clean titles from multi-title EPUBs, real series from EPUB 3
   collections, comic languages, and manga that opens right-to-left by itself
 - **Book clubs** — enabled and built to work with large clubs; people join by accepting an
-  invitation, never by being added
+  invitation, never by being added; members can report messages and people to the club's
+  moderators and block whoever they don't want to read
 - **PostgreSQL-ready** — the upstream queries that only worked on SQLite are fixed, and there is a
   script to move an existing SQLite database over
 - **Sign-in throttling that cannot be weaponised** — a run of wrong passwords blocks that address
@@ -195,8 +196,8 @@ for the details:
 
 ## Versioning and updates
 
-Releases are numbered **`<Stump version>-r<N>`**: `0.1.16-r1` is built from Stump `0.1.16`, and
-`r1` is the first fork revision on top of it. So the first half tells you which Stump you are getting.
+Releases are numbered **`<Stump version>-r<N>`**: `0.1.16-r2` is built from Stump `0.1.16`, and
+`r2` is the second fork revision on top of it. So the first half tells you which Stump you are getting.
 
 The server checks this repository's releases and tells the owner in **Settings → Server → General**
 when a newer one exists.

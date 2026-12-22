@@ -7,6 +7,8 @@ use models::entity::{
 };
 use sea_orm::{ColumnTrait, EntityTrait, QueryFilter, prelude::*};
 
+use models::shared::club_visibility;
+
 use crate::data::{AuthContext, CoreContext, ServiceContext};
 use crate::object::book_club_member::BookClubMember;
 
@@ -70,6 +72,8 @@ impl BookClubDiscussionMessage {
 				book_club_discussion_message_reaction::Column::MessageId
 					.eq(&self.model.id),
 			)
+			// NoirPanther: a blocked person's reaction isn't counted either
+			.filter(club_visibility::reactions_for(&auth_ctx.user.id))
 			.all(core.conn.as_ref())
 			.await?;
 
@@ -134,7 +138,11 @@ impl BookClubDiscussionMessage {
 
 		let core = ctx.data::<CoreContext>()?;
 
+		let AuthContext { user, .. } = ctx.data::<AuthContext>()?;
+
 		let message = book_club_discussion_message::Entity::find_by_id(reply_to_id)
+			// NoirPanther: a quote would show what the reader blocked or reported
+			.filter(club_visibility::messages_for(&user.id))
 			.one(core.conn.as_ref())
 			.await?;
 
@@ -148,12 +156,14 @@ impl BookClubDiscussionMessage {
 		ctx: &Context<'_>,
 	) -> Result<Vec<BookClubDiscussionMessage>> {
 		let core = ctx.data::<CoreContext>()?;
+		let AuthContext { user, .. } = ctx.data::<AuthContext>()?;
 
 		let children = book_club_discussion_message::Entity::find()
 			.filter(
 				book_club_discussion_message::Column::ParentMessageId.eq(&self.model.id),
 			)
 			.filter(book_club_discussion_message::Column::DeletedAt.is_null())
+			.filter(club_visibility::messages_for(&user.id))
 			.all(core.conn.as_ref())
 			.await?;
 
@@ -167,12 +177,14 @@ impl BookClubDiscussionMessage {
 	/// TODO(dataloader): Create dataloader
 	async fn thread_children_count(&self, ctx: &Context<'_>) -> Result<i64> {
 		let core = ctx.data::<CoreContext>()?;
+		let AuthContext { user, .. } = ctx.data::<AuthContext>()?;
 
 		let count = book_club_discussion_message::Entity::find()
 			.filter(
 				book_club_discussion_message::Column::ParentMessageId.eq(&self.model.id),
 			)
 			.filter(book_club_discussion_message::Column::DeletedAt.is_null())
+			.filter(club_visibility::messages_for(&user.id))
 			.count(core.conn.as_ref())
 			.await?;
 

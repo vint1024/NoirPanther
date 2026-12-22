@@ -1,5 +1,9 @@
 use async_graphql::{Context, Object, Result};
-use models::{entity::book_club_invitation, shared::enums::UserPermission};
+use models::{
+	entity::book_club_invitation,
+	shared::{club_visibility, enums::UserPermission},
+};
+use sea_orm::{ColumnTrait, QueryFilter};
 
 use crate::{
 	data::{AuthContext, CoreContext},
@@ -21,9 +25,14 @@ impl BookClubInvitationQuery {
 		let AuthContext { user, .. } = ctx.data::<AuthContext>()?;
 		let conn = ctx.data::<CoreContext>()?.conn.as_ref();
 
-		let invitations = book_club_invitation::Entity::find_for_user(user)
-			.all(conn)
-			.await?;
+		let invitations =
+			book_club_invitation::Entity::find_for_user(user)
+				// NoirPanther: not to a club of someone the reader has blocked
+				.filter(book_club_invitation::Column::BookClubId.not_in_subquery(
+					club_visibility::clubs_of_blocked_creators(&user.id),
+				))
+				.all(conn)
+				.await?;
 
 		Ok(invitations
 			.into_iter()
