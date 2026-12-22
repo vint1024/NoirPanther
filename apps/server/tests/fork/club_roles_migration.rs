@@ -34,8 +34,14 @@ async fn club_roles_stored_by_name_become_numbers() {
 	let db = migrated_database().await;
 	let backend = db.get_database_backend();
 
-	// Back to the state of a 0.1.14 server: our two newest migrations undone
-	Migrator::down(&db, Some(2))
+	// Back to the state of a 0.1.14 server: the migration under test undone, with all after it
+	let migrations = Migrator::migrations();
+	let since_roles = migrations.len()
+		- migrations
+			.iter()
+			.position(|m| m.name() == "m20261221_000000_book_club_roles_to_integers")
+			.expect("the migration under test");
+	Migrator::down(&db, Some(since_roles as u32))
 		.await
 		.expect("rolling back the fork's 0.1.16-r1 migrations");
 

@@ -131,6 +131,16 @@ type AuthorSeries {
 	authors: [Author!]!
 }
 
+"NoirPanther: a person the caller has blocked"
+type BlockedUser {
+	id: ID!
+	username: String!
+	"What they go by in a club the caller is in too — the name the caller blocked them under"
+	displayName: String
+	avatarUrl: String
+	blockedAt: DateTime!
+}
+
 type BookClub {
 	id: String!
 	name: String!
@@ -323,6 +333,76 @@ enum BookClubMemberRole {
 	MODERATOR
 	ADMIN
 	CREATOR
+}
+
+"NoirPanther: what several people may have reported, as one item for the club's moderators"
+type BookClubReport {
+	"The latest report about it — `resolveBookClubReport` takes this and closes them all"
+	id: ID!
+	kind: BookClubReportKind!
+	"Why, without repeats"
+	reasons: [BookClubReportReason!]!
+	"Who reported it: their names in the club, or on the server"
+	reportedBy: [String!]!
+	"What it said when it was reported; nothing for a report about a person"
+	content: String
+	"When it was reported last"
+	createdAt: DateTime!
+	"The person it is about"
+	member: BookClubMember
+	"""
+	May the caller remove that person from the club? (its admins and the server owner, and
+	never the club's creator)
+	"""
+	canRemoveMember: Boolean!
+	messageId: String
+	suggestionId: String
+	bookClub: BookClub!
+	"The discussion a reported message is in"
+	discussion: BookClubDiscussion
+}
+
+enum BookClubReportAction {
+	"Nothing wrong with it"
+	DISMISS
+	"Delete the message or the suggestion"
+	DELETE_CONTENT
+	"Remove the person from the club, with everything they wrote there"
+	REMOVE_MEMBER
+}
+
+input BookClubReportInput {
+	kind: BookClubReportKind!
+	"The id of the message, the suggestion or the member"
+	targetId: ID!
+	reason: BookClubReportReason!
+}
+
+"NoirPanther: what a report is about"
+enum BookClubReportKind {
+	MESSAGE
+	SUGGESTION
+	MEMBER
+}
+
+"What became of a report — a second one, or one about something already gone, is no error"
+enum BookClubReportOutcome {
+	SENT
+	ALREADY_SENT
+	"Deleted by its author or a moderator in the meantime"
+	GONE
+}
+
+"NoirPanther: why something in a book club was reported"
+enum BookClubReportReason {
+	"Insults, harassment"
+	ABUSE
+	"Threats, violence"
+	VIOLENCE
+	"Sexual content"
+	SEXUAL
+	SPAM
+	OTHER
 }
 
 "The status of a book suggestion"
@@ -2055,6 +2135,23 @@ type Mutation {
 	toggleSuggestionLike(suggestionId: ID!): Boolean!
 	"Update the status of a suggestion (Admin+)"
 	updateSuggestionStatus(suggestionId: ID!, status: BookClubSuggestionStatus!, notes: String): BookClubBookSuggestion!
+	"""
+	Report a message, a suggestion or a member to the club's moderators and the server owner.
+	What the caller reports is no longer shown to them
+	"""
+	reportBookClubContent(input: BookClubReportInput!): BookClubReportOutcome!
+	"""
+	Decide on a report (the club's moderators and the server owner). Closes every open report
+	about the same thing
+	"""
+	resolveBookClubReport(reportId: ID!, action: BookClubReportAction!): Boolean!
+	"""
+	Stop seeing a person's messages, reactions, book suggestions and invitations, on every
+	device. They aren't told
+	"""
+	blockUser(userId: ID!): Boolean!
+	"See a blocked person again"
+	unblockUser(userId: ID!): Boolean!
 	analyzeMedia(id: ID!, forceReanalysis: Boolean! = false): Boolean!
 	convertMedia(id: ID!): Boolean!
 	"""
@@ -2777,6 +2874,14 @@ type Query {
 	bookClubSuggestions(bookClubId: ID!, status: BookClubSuggestionStatus): [BookClubBookSuggestion!]!
 	"Get a single suggestion by ID"
 	bookClubSuggestion(suggestionId: ID!): BookClubBookSuggestion!
+	"""
+	Open reports for the caller to decide on, the latest first: of one club, or of every club
+	they moderate (for the server owner — every club there is). A report about the caller is
+	left to the others
+	"""
+	bookClubReports(bookClubId: ID): [BookClubReport!]!
+	"The people the caller has blocked, the latest first"
+	blockedUsers: [BlockedUser!]!
 	"Get a single author by name (case-insensitive exact match)"
 	authorByName(		name: String!,
 		"Optional library ID to scope the author search"

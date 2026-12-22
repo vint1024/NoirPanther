@@ -3,6 +3,8 @@ pub mod analysis;
 pub mod api_key;
 pub mod arrangement;
 pub mod book_club;
+pub mod book_club_report;
+pub mod club_visibility;
 pub mod enums;
 pub mod ignore_rules;
 pub mod image;

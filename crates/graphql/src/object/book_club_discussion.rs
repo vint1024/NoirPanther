@@ -4,6 +4,8 @@ use models::entity::{
 };
 use sea_orm::{ColumnTrait, EntityTrait, QueryFilter, QuerySelect, prelude::*};
 
+use models::shared::club_visibility;
+
 use crate::data::{AuthContext, CoreContext};
 use crate::object::book_club_book::BookClubBook;
 
@@ -81,10 +83,13 @@ impl BookClubDiscussion {
 	/// TODO(dataloader): Create dataloader
 	async fn message_count(&self, ctx: &Context<'_>) -> Result<i64> {
 		let core = ctx.data::<CoreContext>()?;
+		let AuthContext { user, .. } = ctx.data::<AuthContext>()?;
 
 		let count = book_club_discussion_message::Entity::find()
 			.filter(book_club_discussion_message::Column::DiscussionId.eq(&self.model.id))
 			.filter(book_club_discussion_message::Column::DeletedAt.is_null())
+			// NoirPanther: without what the reader blocked or reported
+			.filter(club_visibility::messages_for(&user.id))
 			.count(core.conn.as_ref())
 			.await?;
 

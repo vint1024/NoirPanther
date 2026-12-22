@@ -1,7 +1,9 @@
 use async_graphql::{Context, ID, Object, Result};
 use models::{
 	entity::{book_club, book_club_book_suggestion},
-	shared::{book_club::BookClubSuggestionStatus, enums::UserPermission},
+	shared::{
+		book_club::BookClubSuggestionStatus, club_visibility, enums::UserPermission,
+	},
 };
 use sea_orm::{ColumnTrait, QueryFilter, QueryOrder, QueryTrait, prelude::*};
 
@@ -36,6 +38,8 @@ impl BookClubSuggestionQuery {
 			.filter(
 				book_club_book_suggestion::Column::BookClubId.eq(book_club_id.as_ref()),
 			)
+			// NoirPanther: without what the reader blocked or reported
+			.filter(club_visibility::suggestions_for(&user.id))
 			.apply_if(status, |query, status| {
 				query.filter(book_club_book_suggestion::Column::Status.eq(status))
 			})
@@ -61,6 +65,7 @@ impl BookClubSuggestionQuery {
 
 		let suggestion =
 			book_club_book_suggestion::Entity::find_by_id(suggestion_id.as_ref())
+				.filter(club_visibility::suggestions_for(&user.id))
 				.one(conn)
 				.await?
 				.ok_or("Suggestion not found")?;

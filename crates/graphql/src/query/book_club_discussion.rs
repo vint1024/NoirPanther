@@ -2,10 +2,11 @@ use async_graphql::{Context, ID, Object, Result};
 use models::entity::{
 	book_club_book, book_club_discussion, book_club_discussion_message,
 };
-use models::shared::enums::UserPermission;
+use models::shared::{club_visibility, enums::UserPermission};
 use sea_orm::{
-	ColumnTrait, ExprTrait, QueryFilter, QueryOrder, QuerySelect, prelude::*,
-	sea_query::Query,
+	ColumnTrait, Condition, ExprTrait, QueryFilter, QueryOrder, QuerySelect,
+	prelude::*,
+	sea_query::{Expr, Query},
 };
 
 use crate::{
@@ -155,6 +156,8 @@ impl BookClubDiscussionQuery {
 		let conn = ctx.data::<CoreContext>()?.conn.as_ref();
 
 		let message = book_club_discussion_message::Entity::find_by_id(id.as_ref())
+			// NoirPanther: what the reader blocked or reported is not there for them
+			.filter(club_visibility::messages_for(&user.id))
 			.one(conn)
 			.await?
 			.ok_or("Message not found")?;
@@ -193,7 +196,9 @@ impl BookClubDiscussionQuery {
 				book_club_discussion_message::Column::DiscussionId
 					.eq(discussion_id.as_ref()),
 			)
-			.filter(book_club_discussion_message::Column::DeletedAt.is_null());
+			.filter(book_club_discussion_message::Column::DeletedAt.is_null())
+			// NoirPanther: without what the reader blocked or reported
+			.filter(club_visibility::messages_for(&user.id));
 
 		if let Some(parent_id) = parent_id {
 			query = query.filter(
@@ -210,14 +215,12 @@ impl BookClubDiscussionQuery {
 
 		query = query
 			.order_by_desc(book_club_discussion_message::Column::IsPinnedMessage)
-			.order_by_desc(book_club_discussion_message::Column::Timestamp);
+			.order_by_desc(book_club_discussion_message::Column::Timestamp)
+			.order_by_desc(book_club_discussion_message::Column::Id);
 
 		let limit = Ord::min(pagination.limit, 100);
-		// Note: In other areas I do more compelx cursoring but since this is a dual order by
-		// this should be fine for now. TODO: Revisit this in future
 		if let Some(after) = &pagination.after {
-			query =
-				query.filter(book_club_discussion_message::Column::Id.gt(after.as_str()));
+			query = query.filter(older_than(after, conn).await?);
 		}
 
 		let messages = query.limit(limit).all(conn).await?;
@@ -305,4 +308,45 @@ impl BookClubDiscussionQuery {
 			.map(BookClubDiscussion::from)
 			.collect())
 	}
+}
+
+/// NoirPanther: the messages after `cursor` in the order they are listed in — pinned first, then
+/// the newest. Upstream compared ids here, and message ids are random: the second page of a chat
+/// repeated the first and lost the rest
+async fn older_than(cursor: &str, conn: &DatabaseConnection) -> Result<Condition> {
+	use book_club_discussion_message::{Column, Entity};
+
+	let last = Entity::find_by_id(cursor)
+		.one(conn)
+		.await?
+		.ok_or("Invalid cursor")?;
+	// compared inside the database, as stored: SQLite keeps dates as text
+	let timestamp = || {
+		Expr::from(
+			Query::select()
+				.column(Column::Timestamp)
+				.from(Entity)
+				.and_where(Expr::col(Column::Id).eq(cursor))
+				.to_owned(),
+		)
+	};
+	let older = Condition::any()
+		.add(Column::Timestamp.into_expr().lt(timestamp()))
+		.add(
+			Condition::all()
+				.add(Column::Timestamp.into_expr().eq(timestamp()))
+				.add(Column::Id.lt(cursor)),
+		);
+	let same_part = Condition::all()
+		.add(Column::IsPinnedMessage.eq(last.is_pinned_message))
+		.add(older);
+
+	Ok(if last.is_pinned_message {
+		// the rest of the pinned ones, then everything that isn't
+		Condition::any()
+			.add(same_part)
+			.add(Column::IsPinnedMessage.eq(false))
+	} else {
+		same_part
+	})
 }

@@ -18,6 +18,13 @@ impl From<book_club_member::Model> for BookClubMember {
 	}
 }
 
+impl BookClubMember {
+	/// NoirPanther: whose membership it is, for grouping reports
+	pub(crate) fn id(&self) -> &str {
+		&self.model.id
+	}
+}
+
 #[ComplexObject]
 impl BookClubMember {
 	async fn avatar_url(&self, ctx: &Context<'_>) -> Result<Option<String>> {

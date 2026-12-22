@@ -52,6 +52,7 @@ mod m20261025_235745_drop_navigation_user_prefs;
 mod m20261208_192120_roles_to_integers;
 mod m20261221_000000_book_club_roles_to_integers;
 mod m20261221_000001_series_name_merges;
+mod m20261222_000000_club_reports_and_blocks;
 
 /// Forces every migration to run inside a transaction, which is not needed for
 /// postgres (since it already does) and is primarily for sqlite. This is a
@@ -141,6 +142,8 @@ impl MigratorTrait for Migrator {
 			Box::new(m20261221_000000_book_club_roles_to_integers::Migration),
 			// NoirPanther: series merges by name in metadata-organized libraries
 			Box::new(m20261221_000001_series_name_merges::Migration),
+			// NoirPanther: reports and blocking in book clubs
+			Box::new(m20261222_000000_club_reports_and_blocks::Migration),
 		];
 
 		// TODO(sea-orm): remove along with `Transactional` band-aid

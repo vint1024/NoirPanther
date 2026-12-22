@@ -1,12 +1,14 @@
 use migrations::{Migrator, MigratorTrait};
 use models::entity::{
-	age_restriction, api_key, book_club, book_club_book, book_club_discussion,
-	book_club_invitation, book_club_member, content_access_rule, device_public_key,
+	age_restriction, api_key, book_club, book_club_book, book_club_book_suggestion,
+	book_club_book_suggestion_like, book_club_discussion, book_club_discussion_message,
+	book_club_discussion_message_reaction, book_club_invitation, book_club_member,
+	book_club_report, content_access_rule, custom_emoji, device_public_key,
 	kobo_sync_session, library, library_config, library_exclusion, library_path, media,
 	media_analysis, media_metadata, media_tag, reading_device, reading_session,
 	refresh_token, scanned_directory, series, series_merge, series_metadata,
 	series_name_merge, server_config, session, smart_list, smart_list_access_rule,
-	smart_list_view, tag, user, user_login_activity, user_preferences,
+	smart_list_view, tag, user, user_block, user_login_activity, user_preferences,
 };
 use sea_orm::{ConnectionTrait, Database, DbBackend, DbConn, DbErr, Schema};
 
@@ -182,6 +184,15 @@ pub async fn create_database_tables(db: &DbConn) -> Result<(), DbErr> {
 		// book clubs (upstream creates the club tables above since 0.1.13)
 		// invitations: people join a club by accepting one (fork: consent, no duplicates)
 		schema.create_table_from_entity(book_club_invitation::Entity),
+		// a club's chat and its book suggestions: what is reported and hidden in them
+		schema.create_table_from_entity(book_club_discussion_message::Entity),
+		schema.create_table_from_entity(book_club_discussion_message_reaction::Entity),
+		schema.create_table_from_entity(custom_emoji::Entity),
+		schema.create_table_from_entity(book_club_book_suggestion::Entity),
+		schema.create_table_from_entity(book_club_book_suggestion_like::Entity),
+		// reports and blocking: every read of a chat asks these two
+		schema.create_table_from_entity(user_block::Entity),
+		schema.create_table_from_entity(book_club_report::Entity),
 		// smart lists: the fork fixed `meta` on PostgreSQL and tests it here as well
 		schema.create_table_from_entity(smart_list::Entity),
 		schema.create_table_from_entity(smart_list_access_rule::Entity),
