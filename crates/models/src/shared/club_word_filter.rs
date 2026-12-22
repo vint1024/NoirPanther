@@ -264,15 +264,20 @@ fn is_invisible(c: char) -> bool {
 	)
 }
 
-/// The text's words in lower case, with letters of other styles ("ｆ", "𝐟") as plain ones: "ё" as
-/// "е", invisible characters dropped, a letter held down ("бляяяядь") written once
+/// The text's words in lower case, with letters of other styles ("ｆ", "𝐟") as plain ones, marks and
+/// invisible characters dropped ("ё" is "е"), a letter held down ("бляяяядь") written once
 fn split_words(text: &str) -> Vec<Vec<char>> {
 	let mut words = vec![];
 	let mut word: Vec<char> = vec![];
-	for c in text.nfkc().flat_map(char::to_lowercase).chain(once(' ')) {
+	// Taken apart, a letter with a mark is the letter and the mark: "ú" is read as "u"
+	for c in text.nfkd().flat_map(char::to_lowercase).chain(once(' ')) {
 		match c {
+			// …but "й" is a letter of its own
+			'\u{0306}' if word.last() == Some(&'и') => {
+				word.pop();
+				word.push('й');
+			},
 			_ if is_invisible(c) => {},
-			'ё' => word.push('е'),
 			_ if c.is_alphanumeric() || is_mask(c) || matches!(c, '@' | '$') => {
 				word.push(c)
 			},
@@ -485,6 +490,12 @@ mod tests {
 			"х\u{E0020}уй",
 			// a stress mark, other styles of the same letters
 			"бля\u{0301}дь",
+			"ху\u{0306}й",
+			"fu\u{0301}ck",
+			"fúck",
+			"fü\u{0308}ck",
+			"šhít",
+			"\u{0438}\u{0306}, х\u{0443}\u{0438}\u{0306}",
 			"ｆｕｃｋ",
 			"𝐟𝐮𝐜𝐤",
 			"ⓕⓤⓒⓚ",
@@ -520,6 +531,7 @@ mod tests {
 			"Команда, мандарин, мандат, мудрый, педикюр, спидораннер",
 			"Застрахуй, страхует, страхуя, не психуй, психуя, штрихует, подхуже",
 			"Екатеринбург, он же Ебург",
+			"Мой, твой, край, Йошкар-Ола, café, naïve, Küche, garçon, piñata, Dvořák",
 			"Хохлов и Жидков, хохол на голове, чихуахуа, хочу",
 			"Я убью время за книгой, а тебя подожду",
 			"Он сказал, что сдох телефон",
